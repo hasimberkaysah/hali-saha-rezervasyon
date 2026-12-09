@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+    <head>
+        <meta charset = "UTF-8">
+        <title>Sahalar</title>
+    </head>
+    <body>
+        <h1>Sahalar</h1>
+        {%for saha in sahalar%}
+          <div>
+              <h2>{{saha.ad}}<h2>
+              <ul>
+               <li> <p>{{saha.aciklama}}</p> </li>
+               <li> <p>Saatlik Fiyat : {{saha.fiyat}} TL </p> </li>
+                </ul>
+         </div>
+        {% endfor %}
+
+        <a href = "/">Anasayfa</a>
+
+    </body>
+</html>
+
