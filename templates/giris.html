@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Halı Saha Rezervasyon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">Halı Saha Rezervasyon</a>
+        <div class="navbar-links">
+            <a href="{{ url_for('index') }}">Anasayfa</a>
+            <a href="{{ url_for('hakkinda') }}">Hakkında</a>
+            <a href="{{ url_for('auth.giris') }}" class="active">Giriş Yap</a>
+            <a href="{{ url_for('auth.kayit') }}">Kayıt Ol</a>
+        </div>
+    </nav>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <h1>Giriş Yap</h1>
+            <p class="auth-subtitle">Hesabınıza giriş yaparak rezervasyonlarınızı yönetin.</p>
+
+            {% with mesajlar = get_flashed_messages(with_categories=true) %}
+                {% if mesajlar %}
+                    {% for kategori, mesaj in mesajlar %}
+                        <div class="alert alert-{{ kategori }}">{{ mesaj }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.giris') }}">
+                <div class="form-group">
+                    <label for="email">E-posta</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ email }}"
+                        placeholder="ornek@mail.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sifre">Şifre</label>
+                    <input
+                        type="password"
+                        id="sifre"
+                        name="sifre"
+                        placeholder="Şifrenizi girin"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">Giriş Yap</button>
+            </form>
+
+            <div class="auth-footer">
+                Hesabınız yok mu? <a href="{{ url_for('auth.kayit') }}">Kayıt Ol</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
