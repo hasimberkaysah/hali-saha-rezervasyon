@@ -33,5 +33,13 @@ def sahalari_listele():
     ]
     return render_template("saha_listesi.html", sahalar=sahalar)
 
+@app.route("/rezervasyon")
+def rezervasyon():
+    return render_template("rezervasyon.html")
+
+@app.route("/rezervasyonlarim")
+def rezervasyonlari_goruntule():
+    return render_template("rezervasyonlarim.html")
+
 if __name__ == '__main__':
     app.run(debug=True)
