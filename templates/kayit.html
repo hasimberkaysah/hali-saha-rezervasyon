@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol - Halı Saha Rezervasyon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">Halı Saha Rezervasyon</a>
+        <div class="navbar-links">
+            <a href="{{ url_for('index') }}">Anasayfa</a>
+            <a href="{{ url_for('hakkinda') }}">Hakkında</a>
+            <a href="{{ url_for('auth.giris') }}">Giriş Yap</a>
+            <a href="{{ url_for('auth.kayit') }}" class="active">Kayıt Ol</a>
+        </div>
+    </nav>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <h1>Kayıt Ol</h1>
+            <p class="auth-subtitle">Hızlıca hesap oluşturup saha rezervasyonu yapın.</p>
+
+            {% with mesajlar = get_flashed_messages(with_categories=true) %}
+                {% if mesajlar %}
+                    {% for kategori, mesaj in mesajlar %}
+                        <div class="alert alert-{{ kategori }}">{{ mesaj }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.kayit') }}">
+                <div class="form-group">
+                    <label for="ad_soyad">Ad Soyad *</label>
+                    <input
+                        type="text"
+                        id="ad_soyad"
+                        name="ad_soyad"
+                        value="{{ form_verisi.get('ad_soyad', '') }}"
+                        placeholder="Adınız ve soyadınız"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-posta *</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ form_verisi.get('email', '') }}"
+                        placeholder="ornek@mail.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="telefon">Telefon</label>
+                    <input
+                        type="tel"
+                        id="telefon"
+                        name="telefon"
+                        value="{{ form_verisi.get('telefon', '') }}"
+                        placeholder="05XX XXX XX XX"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sifre">Şifre *</label>
+                    <input
+                        type="password"
+                        id="sifre"
+                        name="sifre"
+                        placeholder="En az 6 karakter"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="sifre_tekrar">Şifre Tekrar *</label>
+                    <input
+                        type="password"
+                        id="sifre_tekrar"
+                        name="sifre_tekrar"
+                        placeholder="Şifrenizi tekrar girin"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">Kayıt Ol</button>
+            </form>
+
+            <div class="auth-footer">
+                Zaten hesabınız var mı? <a href="{{ url_for('auth.giris') }}">Giriş Yap</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
