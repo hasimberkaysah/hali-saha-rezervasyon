@@ -1,23 +1,20 @@
-<!DOCTYPE html>
-<html lang="tr">
-    <head>
-        <meta charset = "UTF-8">
-        <title>Sahalar</title>
-    </head>
-    <body>
-        <h1>Sahalar</h1>
-        {%for saha in sahalar%}
-          <div>
-              <h2>{{saha.ad}}<h2>
-              <ul>
-               <li> <p>{{saha.aciklama}}</p> </li>
-               <li> <p>Saatlik Fiyat : {{saha.fiyat}} TL </p> </li>
-                </ul>
-         </div>
-        {% endfor %}
+{% extends "base.html" %}
 
-        <a href = "/">Anasayfa</a>
+{% block baslik %}Sahalar - Halı Saha Rezervasyon{% endblock %}
 
-    </body>
-</html>
+{% block icerik %}
+<h1>Sahalar</h1>
 
+<div class="saha-listesi">
+    {% for saha in sahalar %}
+        <div class="saha-karti">
+            <h2>{{ saha.ad }}</h2>
+            <p>{{ saha.aciklama }}</p>
+            <p class="saha-fiyat">Saatlik Fiyat: {{ saha.fiyat }} TL</p><br>
+        </div>
+    {% else %}
+        <p>Şu an listelenecek saha yok.</p>
+    {% endfor %}
+    <a href="{{ url_for('rezervasyon') }}" class="btn-primary">Rezervasyon Yap</a>
+</div>
+{% endblock %}

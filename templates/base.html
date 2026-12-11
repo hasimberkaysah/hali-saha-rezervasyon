@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block baslik %}Halı Saha Rezervasyon{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">Halı Saha Rezervasyon</a>
+        <div class="navbar-links">
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Anasayfa</a>
+            <a href="{{ url_for('sahalari_listele') }}" class="{{ 'active' if request.endpoint == 'sahalari_listele' }}">Sahalar</a>
+            <a href="{{ url_for('hakkinda') }}" class="{{ 'active' if request.endpoint == 'hakkinda' }}">Hakkında</a>
+            <a href="{{ url_for('auth.giris') }}" class="{{ 'active' if request.endpoint == 'auth.giris' }}">Giriş Yap</a>
+            <a href="{{ url_for('auth.kayit') }}" class="{{ 'active' if request.endpoint == 'auth.kayit' }}">Kayıt Ol</a>
+        </div>
+    </nav>
+
+    <main class="sayfa-container">
+        {% with mesajlar = get_flashed_messages(with_categories=true) %}
+            {% for kategori, mesaj in mesajlar %}
+                <div class="alert alert-{{ kategori }}">{{ mesaj }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block icerik %}{% endblock %}
+    </main>
+</body>
+</html>
