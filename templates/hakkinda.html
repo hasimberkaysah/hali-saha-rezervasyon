@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang = "tr">
-<head>
-    <meta charset="UTF-8">
-    <title>Hakkında</title>
-</head>
-<body>
-    <h1>Hakkında</h1>
-    <p>Halı saha rezervasyon sistemi.Sahaları görebilir,müsait saatlere rezervasyon yapabilirsiniz.</p>
-</body>
-</html>
+{% extends "base.html" %}
 
+{% block baslik %}Hakkında - Halı Saha Rezervasyon{% endblock %}
+
+{% block icerik %}
+<section class="kart">
+    <h1>Hakkında</h1>
+    <p>Halı saha rezervasyon sistemi. Sahaları görebilir, müsait saatlere rezervasyon yapabilirsiniz.</p>
+</section>
+{% endblock %}

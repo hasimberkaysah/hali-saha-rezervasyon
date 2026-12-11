@@ -1,12 +1,33 @@
-<!DOCTYPE html>
-<html lang = "tr">
-<head>
-    <meta charset="UTF-8">
-    <title>Halı Saha Rezervasyon</title>
-</head>
-<body>
-    <h1>Halı Saha Rezervasyon Sistemi</h1>
-    <p>Sahaları inceleyin, müsait saati seçin ve rezervasyonunuzu yapın.</p>
-    <a href="/hakkinda">Hakkında</a>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block baslik %}Anasayfa - Halı Saha Rezervasyon{% endblock %}
+
+{% block icerik %}
+<section class="hero">
+    <h1>⚽ Halı Saha Rezervasyon Sistemi</h1>
+    <p>Sahaları inceleyin, müsait saati seçin ve rezervasyonunuzu yapın.</p><br>
+    <div class="hero-butonlar">
+        <a href="{{ url_for('sahalari_listele') }}" class="btn-primary">Sahaları İncele</a>
+        <a href="{{ url_for('rezervasyon') }}" class="btn-ikincil">Rezervasyon Yap</a>
+    </div>
+</section>
+<h2 class ="bolum-baslik">Nasıl Çalışır?</h2>
+<section class = "ozellikler">
+    <div class = "ozellik">
+        <div class = "ikon">🏟️</div>
+        <h3>Sahanı Seç</h3>
+        <p>Açık ve kapalı sahaları inceleyin, size uygun olan seçin.</p>
+    </div>
+    <div class = "ozellik">
+        <div class = "ikon">🕒</div>
+        <h3>Saatini Belirle</h3>
+        <p>Müsait saatleri görün ve size uyan zamanı ayırtın.</p>
+    </div>
+    <div class = "ozellik">
+        <div class = "ikon">✅</div>
+        <h3>Rezervasyon Tamam</h3>
+        <p>Rezervasyonlarınız tek yerden takip edin.</p>
+    </div>
+</section>
+
+{% endblock %}
