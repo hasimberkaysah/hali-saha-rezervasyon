@@ -26,3 +26,35 @@ class Kullanici(db.Model):
 
     def __repr__(self) -> str:
         return f"<Kullanici {self.email}>"
+
+
+
+class Saha(db.model):
+    __tablename__ = "sahalar"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ad = db.Column(db.String(100), nullable=False)
+    saatlik_fiyat = db.Column(db.Integer, nullable=False)
+    aciklama = db.Column(db.String(200),nullable=True)
+    aktif = db.Column(db.Boolean,default=True,nullable=False)
+
+    rezervasyonlar = db.relationship("Rezervasyon",back_populates="saha") #rezervasyon sınıfındaki saha ile eşleşir
+
+    def __repr__(self) -> str:
+        return f"<Saha {self.ad}"
+
+class Rezervasyon(db.model):
+    __tablename__ = "rezervasyonlar"
+
+    id = db.Column(db.Integer,primary_key = True)
+    saha_id = db.Column(db.Integer,db.ForeignKey("sahalar.id"),nullable = False)
+    kullanici_id = db.Column(db.Integer,db.ForeignKey("kullanicilar.id"),nullable = False)
+    tarih = db.Column(db.Date,nullable = False)
+    saat = db.Column(db.Time,nullable = False)
+    durum = db.Column(db.String(20),nullable = False,default = "rezervasyon onaylandı")
+    olusturulma_tarihi = db.Column(db.DateTime,nullable = False , default=lambda: datetime.now(timezone.utc) ) #rezervasyon oluşturulduğun o anki bilgisayar saatini alır
+
+    saha =  db.relationship("Saha", back_populates = "rezervasyonlar")
+    kullanici = db.relationship("Kullanici")
+
+    __table_args__ = (db.Index("ux_aktif_rezervasyon","saha_id","tarih","saat",unique = True , sqlite_where = db.text("durum != 'iptal'"),),) # Aynı saha + tarih + saat 1 REZERVASYON Yapılabilir
