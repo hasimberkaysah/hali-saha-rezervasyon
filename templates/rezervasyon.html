@@ -2,10 +2,14 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Rezervasyon</title>
+    <title>Rezervasyon - {{saha.ad}}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
 </head>
 <body>
+    <h1>{{saha.ad}}</h1>
+    <p>{{saha.aciklama}}</p>
+    <p>Saatlik Fiyat : {{saha.saatlik_fiyat}}</p>
+    <a href = "{{url_for('sahalari_listele')}}">Sahalara Dön</a>
 </body>
 </html>
