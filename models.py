@@ -29,7 +29,7 @@ class Kullanici(db.Model):
 
 
 
-class Saha(db.model):
+class Saha(db.Model):
     __tablename__ = "sahalar"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -40,10 +40,10 @@ class Saha(db.model):
 
     rezervasyonlar = db.relationship("Rezervasyon",back_populates="saha") #rezervasyon sınıfındaki saha ile eşleşir
 
-    def __repr__(self) -> str:
+    def __repr__(self) -> str: #Saha ismini string döndürür
         return f"<Saha {self.ad}"
 
-class Rezervasyon(db.model):
+class Rezervasyon(db.Model):
     __tablename__ = "rezervasyonlar"
 
     id = db.Column(db.Integer,primary_key = True)

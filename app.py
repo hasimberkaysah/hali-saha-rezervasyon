@@ -1,7 +1,9 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template , request , redirect , url_for , session , flash
+from datetime import date , datetime
 from models import db
 from auth import auth_bp
+
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "hali-saha-gizli-anahtar")
@@ -33,8 +35,13 @@ def sahalari_listele():
     ]
     return render_template("saha_listesi.html", sahalar=sahalar)
 
-@app.route("/rezervasyon")
+@app.route("/rezervasyon",methods=["GET","POST"])
 def rezervasyon():
+    if not session.get("id"):
+        flash("Rezervayon yapmak için giriş yapmalısınız.","warning")
+        return redirect(url_for("auth.giris"))
+
+    
     return render_template("rezervasyon.html")
 
 @app.route("/rezervasyonlarim")
