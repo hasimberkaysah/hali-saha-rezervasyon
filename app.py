@@ -38,7 +38,7 @@ def sahalari_listele():
 @app.route("/rezervasyon",methods=["GET","POST"])
 def rezervasyon():
     if not session.get("id"):
-        flash("Rezervayon yapmak için giriş yapmalısınız.","warning")
+        flash("Rezervasyon yapmak için giriş yapmalısınız.","warning")
         return redirect(url_for("auth.giris"))
 
     
