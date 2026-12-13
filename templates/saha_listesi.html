@@ -5,16 +5,22 @@
 {% block icerik %}
 <h1>Sahalar</h1>
 
+{%with mesajlar = get_flashed_messages(with_categories=true)%} <!--saha bulunamazsa bir sonrak sayfada hata mesajı gösterilir-->
+    {%for kategori, mesaj in mesajlar%}
+        <div class = "alert alert-{{kategori}}">{{mesaj}}</div>
+    {%endfor%}   
+{%endwith%}
+
 <div class="saha-listesi">
     {% for saha in sahalar %}
         <div class="saha-karti">
             <h2>{{ saha.ad }}</h2>
             <p>{{ saha.aciklama }}</p>
-            <p class="saha-fiyat">Saatlik Fiyat: {{ saha.fiyat }} TL</p><br>
+            <p class="saha-fiyat">Saatlik Fiyat: {{ saha.saatlik_fiyat }} TL</p>
+            <a href="{{ url_for('rezervasyon.rezervasyon_yap', saha_id=saha.id) }}" class="btn-primary">Rezervasyon Yap</a>
         </div>
     {% else %}
         <p>Şu an listelenecek saha yok.</p>
     {% endfor %}
-    <a href="{{ url_for('rezervasyon') }}" class="btn-primary">Rezervasyon Yap</a>
 </div>
 {% endblock %}
