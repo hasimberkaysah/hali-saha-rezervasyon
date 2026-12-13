@@ -1,3 +1,64 @@
+.tarih-formu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.tarih-formu input[type="date"] {
+    padding: 8px 10px;
+    border: 1px solid #c8d6c9;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.tarih-formu .btn-primary {
+    width: auto;
+    padding: 9px 18px;
+}
+
+.saat-listesi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 15px 0 20px;
+}
+
+.saat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid #c8d6c9;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.saat input {
+    accent-color: #2e7d32;
+}
+
+.saat-bos:hover {
+    border-color: #2e7d32;
+    background: #eaf5eb;
+}
+
+.saat:has(input:checked) {
+    border-color: #2e7d32;
+    background: #e1f1e2;
+    font-weight: bold;
+}
+
+.saat-dolu,
+.saat-gecmis {
+    background: #eeeeee;
+    color: #888888;
+    cursor: not-allowed;
+}
+
 .sayfa-container {
     max-width: 1000px;
     margin: 40px auto;

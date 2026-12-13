@@ -1,36 +1,35 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <title>Rezervasyon - {{saha.ad}}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
 
-</head>
-<body>
-    <h1>{{saha.ad}}</h1>
-    <p>{{saha.aciklama}}</p>
-    <p>Saatlik Fiyat : {{saha.saatlik_fiyat}}</p>
+{% block baslik %}Rezervasyon - {{ saha.ad }}{% endblock %}
 
-    <form method = "GET" action = "{{url_for('rezervasyon.rezervasyon_yap',saha_id=saha.id)}}">
-        <label for = "tarih">Tarih seçin</label>
-        <input type = "date" id = "tarih"
-                value = "{{tarih.isoformat() if tarih else ''}} " min = "{{bugun}}" required>
-        
-        <button type = "submit">Müsait Saatleri Göster</button>
-    </form>
+{% block icerik %}
+<h1>{{ saha.ad }}</h1>
+<p>{{ saha.aciklama }}</p>
+<p class="saha-fiyat">Saatlik Fiyat: {{ saha.saatlik_fiyat }} TL</p>
 
-    {% if tarih %}
-        <h2>{{tarih.strftime('%d.%m.%Y')}} için saatler</h2>
-        <ul>
+
+<form method="GET" action="{{ url_for('rezervasyon.rezervasyon_yap', saha_id=saha.id) }}" class="tarih-formu">
+    <label for="tarih">Tarih seçin</label>
+    <input type="date" id="tarih" name="tarih"
+           value="{{ tarih.isoformat() if tarih else '' }}" min="{{ bugun }}" required>
+    <button type="submit" class="btn-primary">Müsait Saatleri Göster</button>
+</form>
+
+{% if tarih %}
+    <h2>{{ tarih.strftime('%d.%m.%Y') }} için saatler</h2>
+    <form method="POST" action="{{ url_for('rezervasyon.rezervasyon_yap', saha_id=saha.id) }}">
+        <input type="hidden" name="tarih" value="{{ tarih.isoformat() }}">
+        <div class="saat-listesi">
             {% for s in saatler %}
-                <li> {{ s.deger }} 
-                    {% if s.dolu%} (dolu) 
-                    {%endif%} </li>
-            {%endfor%}
-                </ul>
-        {% endif %}
-        
+                <label class="saat saat-{{ s.durum }}">
+                    <input type="radio" name="saat" value="{{ s.deger }}" {% if s.durum != 'bos' %}disabled{% endif %}>
+                    {{ s.deger }}{% if s.durum == 'dolu' %} (dolu){% elif s.durum == 'gecmis' %} (geçti){% endif %}
+                </label>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn-primary">Rezervasyon Yap</button>
+    </form>
+{% endif %}
 
-    <a href = "{{url_for('sahalari_listele')}}">Sahalara Dön</a>
-</body>
-</html>
+<a href="{{ url_for('sahalari_listele') }}">Sahalara dön</a>
+{% endblock %}
