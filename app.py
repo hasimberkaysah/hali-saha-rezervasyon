@@ -4,6 +4,7 @@ from datetime import date , datetime
 from models import db , Saha
 from auth import auth_bp 
 from rezervasyon import rezervasyon_bp
+from profil import profil_bp
 
 
 app = Flask(__name__)
@@ -16,6 +17,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(rezervasyon_bp)
+app.register_blueprint(profil_bp)
 
 with app.app_context():
     db.create_all()

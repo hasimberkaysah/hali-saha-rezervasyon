@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block baslik %}Profilim - Halı Saha Rezervasyon{% endblock %}
+
+{% block icerik %}
+<div class="profil-ust kart">
+    <div>
+        <h1 class="profil-baslik">{{ kullanici.ad_soyad }}</h1>
+        <p class="profil-bilgi">{{ kullanici.email }}</p>
+        <div class="profil-etiketler">
+            <span class="rol-etiket">
+                {{ "Yönetici" if kullanici.rol == "admin" else "Üye" }}
+            </span>
+            <span class="uyelik-tarihi">
+                Üyelik Tarihi: {{ kullanici.olusturma_tarihi.strftime('%d.%m.%Y') }}
+            </span>
+        </div>
+    </div>
+    <div class="profil-istatistikler">
+        <div class="istatistik-kutu">
+            <span class="istatistik-sayi">{{ aktif_rezervasyon }}</span>
+            <span class="istatistik-etiket">Aktif Rezervasyon</span>
+        </div>
+        <div class="istatistik-kutu">
+            <span class="istatistik-sayi">{{ toplam_rezervasyon }}</span>
+            <span class="istatistik-etiket">Toplam Rezervasyon</span>
+        </div>
+    </div>
+</div>
+
+<div class="profil-grid">
+    <section class="kart profil-kart">
+        <h2>Profil Bilgileri</h2>
+        <p class="profil-aciklama">Kişisel bilgilerinizi buradan güncelleyebilirsiniz.</p>
+
+        <form method="POST" action="{{ url_for('profil.profil') }}">
+            <div class="form-group">
+                <label for="ad_soyad">Ad Soyad *</label>
+                <input
+                    type="text"
+                    id="ad_soyad"
+                    name="ad_soyad"
+                    value="{{ kullanici.ad_soyad }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-posta *</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ kullanici.email }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="telefon">Telefon</label>
+                <input
+                    type="tel"
+                    id="telefon"
+                    name="telefon"
+                    value="{{ kullanici.telefon or '' }}"
+                    placeholder="05XX XXX XX XX"
+                >
+            </div>
+
+            <button type="submit" class="btn-primary">Bilgileri Güncelle</button>
+        </form>
+    </section>
+
+    <section class="kart profil-kart">
+        <h2>Şifre Değiştir</h2>
+        <p class="profil-aciklama">Hesap güvenliğiniz için şifrenizi güncelleyebilirsiniz.</p>
+
+        <form method="POST" action="{{ url_for('profil.sifre_degistir') }}">
+            <div class="form-group">
+                <label for="mevcut_sifre">Mevcut Şifre *</label>
+                <input
+                    type="password"
+                    id="mevcut_sifre"
+                    name="mevcut_sifre"
+                    placeholder="Mevcut şifreniz"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="yeni_sifre">Yeni Şifre *</label>
+                <input
+                    type="password"
+                    id="yeni_sifre"
+                    name="yeni_sifre"
+                    placeholder="En az 6 karakter"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="yeni_sifre_tekrar">Yeni Şifre Tekrar *</label>
+                <input
+                    type="password"
+                    id="yeni_sifre_tekrar"
+                    name="yeni_sifre_tekrar"
+                    placeholder="Yeni şifrenizi tekrar girin"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-primary">Şifreyi Güncelle</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

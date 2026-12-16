@@ -13,8 +13,13 @@
             <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Anasayfa</a>
             <a href="{{ url_for('sahalari_listele') }}" class="{{ 'active' if request.endpoint == 'sahalari_listele' }}">Sahalar</a>
             <a href="{{ url_for('hakkinda') }}" class="{{ 'active' if request.endpoint == 'hakkinda' }}">Hakkında</a>
-            <a href="{{ url_for('auth.giris') }}" class="{{ 'active' if request.endpoint == 'auth.giris' }}">Giriş Yap</a>
-            <a href="{{ url_for('auth.kayit') }}" class="{{ 'active' if request.endpoint == 'auth.kayit' }}">Kayıt Ol</a>
+            {% if session.get('kullanici_id') %}
+                <a href="{{ url_for('profil.profil') }}" class="{{ 'active' if request.endpoint == 'profil.profil' }}">Profilim</a>
+                <a href="{{ url_for('auth.cikis') }}">Çıkış Yap</a>
+            {% else %}
+                <a href="{{ url_for('auth.giris') }}" class="{{ 'active' if request.endpoint == 'auth.giris' }}">Giriş Yap</a>
+                <a href="{{ url_for('auth.kayit') }}" class="{{ 'active' if request.endpoint == 'auth.kayit' }}">Kayıt Ol</a>
+            {% endif %}
         </div>
     </nav>
 
