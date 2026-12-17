@@ -71,7 +71,7 @@ def rezervasyon_yap(saha_id):
         try:
             db.session.commit()
         except IntegrityError:  # İki kişi aynı anda aynı saati almaya çalışırsa veritabanı engeller
-            db.session.rollback()
+            db.session.rollback() # hata olan işlem geri döndü
             flash("Bu saat az önce başkası tarafından alındı.", "error")
             return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
 
