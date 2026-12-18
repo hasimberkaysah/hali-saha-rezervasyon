@@ -102,3 +102,14 @@ def rezervasyon_yap(saha_id):
         bugun=bugun.isoformat(),
         saatler=saatler,
     )
+
+@rezervasyon_bp.route("/rezervasyonlarim")
+@giris_gerekli
+def rezervasyonlarim():
+    kayitlar = (
+        Rezervasyon.query
+        .filter_by(kullanici_id = session["kullanici_id"])
+        .order_by(Rezervasyon.tarih.desc(),Rezervasyon.saat.desc())
+        .all()
+        )
+    return render_template("rezervasyonlarim.html", rezervasyonlar = kayitlar, bugun = date.today())

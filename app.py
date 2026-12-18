@@ -35,9 +35,6 @@ def sahalari_listele():
     sahalar = Saha.query.filter_by(aktif=True).all()
     return render_template("saha_listesi.html", sahalar=sahalar)
 
-@app.route("/rezervasyonlarim")
-def rezervasyonlari_goruntule():
-    return render_template("rezervasyonlarim.html")
 
 if __name__ == '__main__':
     app.run(debug=True)
