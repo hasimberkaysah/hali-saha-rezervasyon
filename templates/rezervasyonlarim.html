@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block baslik %} Rezervasyonlarım - Halı Saha Rezervasyon {% endblock %}
+
+{% block icerik %}
+
+<h1>Rezervasyonlarım</h1>
+
+{% if rezervasyonlar %}
+<table class = "rezervasyon-tablosu">
+    <thead>
+        <tr>
+            <th>Saha</th>
+            <th>Tarih</th>
+            <th>Saat</th>
+            <th>Durum</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rezervasyonlar %}
+        <tr>
+            <td>{{r.saha.ad}}</td>
+            <td>{{r.tarih.strftime('%d.%m.%Y')}}</td>
+            <td>{{r.saat.strftime('%H:%M')}}</td>
+            <td>
+                {% if r.durum == 'iptal' %}
+                    <span class = "durum durum-iptal">İptal edildi</span>
+                {% elif r.tarih < bugun %}
+                    <span class = "durum">Geçti</span>
+                {% else %}
+                    <span class = "durum durum-aktif">Onaylandı</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+
+{% else %}
+<p>Henüz rezervasyonunuz yok.</p>
+<a href = "{{url_for('sahalari_listele')}}" class = "btn-primary">Rezervasyon Yap</a>
+{% endif %}
+{% endblock %}
+
+

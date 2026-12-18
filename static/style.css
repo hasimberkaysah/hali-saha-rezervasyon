@@ -237,6 +237,61 @@
     .hero h1 { font-size: 1.7rem; }
 }
 
+.rezervasyon-tablosu {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px 0;
+}
+
+.rezervasyon-tablosu th {
+    background: #1b5e20;
+    color: #fff;
+    text-align: left;
+    padding: 12px 14px;
+}
+
+.rezervasyon-tablosu td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e3ebe4;
+}
+
+.rezervasyon-tablosu tbody tr:hover {
+    background: #f1f8f2;
+}
+
+.rezervasyon-tablosu tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.durum {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: #eeeeee;
+    color: #666666;
+}
+
+.durum-aktif {
+    background: #e1f1e2;
+    color: #1b5e20;
+}
+
+.durum-iptal {
+    background: #fdecea;
+    color: #b3261e;
+}
+
+@media (max-width: 600px) {
+    .rezervasyon-tablosu {
+        display: block;
+        overflow-x: auto;
+    }
+}
 
 
 
