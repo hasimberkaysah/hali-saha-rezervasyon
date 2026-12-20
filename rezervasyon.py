@@ -113,3 +113,25 @@ def rezervasyonlarim():
         .all()
         )
     return render_template("rezervasyonlarim.html", rezervasyonlar = kayitlar, bugun = date.today())
+
+@rezervasyon_bp.route("/rezervasyon/<int:rezervasyon_id>/iptal", methods = ["POST"])
+@giris_gerekli
+def rezervasyon_iptal(rezervasyon_id):
+    kayit = db.session.get(Rezervasyon , rezervasyon_id)
+
+    if kayit is None or kayit.kullanici_id != session["kullanici_id"]:
+        flash("Rezervasyon bulunumadı.","error")
+        return redirect(url_for("rezervasyon.rezervasyonlarim"))
+
+    if kayit == "iptal":
+        flash("Bu rezervasyon iptal edilmiş.","error")
+        return redirect(url_for("rezervasyon.rezervasyonlarim"))
+
+    if kayit.tarih < date.today():
+        flash("Bu rezervasyonun tarihi geçtiği için iptal edilemez.","error")
+        return redirect(url_for("rezervasyon.rezervasyonlarim"))
+
+    kayit.durum = "iptal"
+    db.session.commit()
+    flash("Rezervasyonunuz iptal edildi.","success")
+    return redirect(url_for("rezervasyon.rezervasyonlarim"))
