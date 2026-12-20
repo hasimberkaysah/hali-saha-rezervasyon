@@ -14,6 +14,7 @@
             <th>Tarih</th>
             <th>Saat</th>
             <th>Durum</th>
+            <th>İşlem</th>
         </tr>
     </thead>
     <tbody>
@@ -31,6 +32,17 @@
                     <span class = "durum durum-aktif">Onaylandı</span>
                 {% endif %}
             </td>
+
+        <td>
+            {% if r.durum != 'iptal' and r.tarih >= bugun %}
+            <form method = "POST" action = "{{url_for('rezervasyon.rezervasyon_iptal',rezervasyon_id = r.id)}}"
+                onsubmit = "return confirm('Rezervasyonu iptal etmek istiyor musunuz ?');">
+            <button type="submit" class = "btn-iptal">İptal Et</button>
+        </form>
+        {% else %}
+            -
+        {% endif %} 
+    </td>   
         </tr>
         {% endfor %}
 
