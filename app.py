@@ -1,11 +1,11 @@
 import os
-from flask import Flask, render_template , request , redirect , url_for , session , flash
-from datetime import date , datetime
-from models import db , Saha
-from auth import auth_bp 
-from rezervasyon import rezervasyon_bp
-from profil import profil_bp
 
+from flask import Flask, render_template
+
+from auth import auth_bp
+from models import Saha, db
+from profil import profil_bp
+from rezervasyon import rezervasyon_bp
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "hali-saha-gizli-anahtar")

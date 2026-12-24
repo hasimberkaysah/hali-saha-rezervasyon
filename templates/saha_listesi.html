@@ -4,13 +4,6 @@
 
 {% block icerik %}
 <h1>Sahalar</h1>
-
-{%with mesajlar = get_flashed_messages(with_categories=true)%} <!--saha bulunamazsa bir sonrak sayfada hata mesajı gösterilir-->
-    {%for kategori, mesaj in mesajlar%}
-        <div class = "alert alert-{{kategori}}">{{mesaj}}</div>
-    {%endfor%}   
-{%endwith%}
-
 <div class="saha-listesi">
     {% for saha in sahalar %}
         <div class="saha-karti">

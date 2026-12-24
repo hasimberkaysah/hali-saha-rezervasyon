@@ -1,5 +1,7 @@
 from functools import wraps
-from flask import flash,redirect,session,url_for
+
+from flask import flash, redirect, session, url_for
+
 
 def giris_gerekli(f):
     @wraps(f) #f nin adını korur

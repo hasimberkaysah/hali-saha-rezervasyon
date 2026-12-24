@@ -2,11 +2,13 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 
+from datetime import date, time
+
 import pytest
-from datetime import date,time
+
 from app import app
-from models import db,Kullanici,Rezervasyon,Saha
-from  rezervasyon import tarih_coz,SAATLER,saat_coz,dolu_saatler
+from models import Kullanici, Rezervasyon, Saha, db
+from rezervasyon import SAATLER, dolu_saatler, saat_coz, tarih_coz
 
 
 @pytest.fixture
@@ -87,7 +89,7 @@ def test_saat_coz(metin,beklenen):
     assert saat_coz(metin) == beklenen
 
 def test_dolu_saatler_bos_gun(temiz_db):
-    k , s = kullanici_ve_saha()
+    _k , s = kullanici_ve_saha()
     assert dolu_saatler(s.id,date(2026,12,30)) == set()
 
 def test_dolu_saatler_rezervasyon_varsa_doner(temiz_db):
@@ -124,14 +126,14 @@ def test_dolu_saatler_baska_sahayi_etkilemez(temiz_db):
 
 
 def test_rezervasyon_sayfasi_acilir(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
 
     cevap = istemci.get(f"/rezervasyon/{s.id}")
 
     assert cevap.status_code == 200
 
 def test_dolu_saat_sayfada_gorunur(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
     istemci.post(f"/rezervasyon/{s.id}", data = {"tarih":"2045-12-12" , "saat": "20:00"})
 
     cevap = istemci.get(f"/rezervasyon/{s.id}?tarih=2045-12-12")
@@ -139,13 +141,13 @@ def test_dolu_saat_sayfada_gorunur(hazir):
 
 
 def test_rezervasyon_yapilir(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
     istemci.post(f"/rezervasyon/{s.id}", data = {"tarih":"2045-12-12" , "saat" : "20:00"})
 
     assert Rezervasyon.query.count() == 1
 
 def test_gecmis_tarihe_rezervasyon_yapilmaz(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
     veri = {"tarih" : "2006-05-06" , "saat" : "20:00" }
 
     istemci.post(f"/rezervasyon/{s.id}",data = veri)
@@ -153,7 +155,7 @@ def test_gecmis_tarihe_rezervasyon_yapilmaz(hazir):
     assert Rezervasyon.query.count() == 0
 
 def test_ayni_saat_iki_kez_alinamaz(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
     veri = {"tarih" : "2045-12-12" , "saat" : "20:00" }
 
     istemci.post(f"/rezervasyon/{s.id}",data = veri)
@@ -162,7 +164,7 @@ def test_ayni_saat_iki_kez_alinamaz(hazir):
     assert Rezervasyon.query.count() == 1
 
 def test_gecersiz_saate_rezervasyon_yapilamaz(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
     veri = {"tarih" : "2045-12-12" , "saat" : "05:00" }
 
     istemci.post(f"/rezervasyon/{s.id}", data = veri)
@@ -181,7 +183,7 @@ def test_kendi_rezervasyonunu_iptal_eder(hazir):
     assert db.session.get(Rezervasyon , r.id).durum == "iptal"
 
 def test_baskasinin_rezervasyonu_iptal_edilemez(hazir):
-    istemci , k , s = hazir
+    istemci , _k , s = hazir
 
     deneme_kullanici = Kullanici(ad_soyad = "deneme" , email = "deneme@test.com" , sifre_hash = "x")
     db.session.add(deneme_kullanici)
