@@ -1,5 +1,5 @@
 from app import app
-from models import db,Saha
+from models import Saha, db
 
 with app.app_context():
     if Saha.query.count() == 0:

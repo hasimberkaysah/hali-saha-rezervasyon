@@ -1,0 +1,2 @@
+exclude = ["venv","instance",".git"]
+line-length = 100

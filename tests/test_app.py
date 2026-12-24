@@ -1,8 +1,9 @@
-import os 
+import os
 
 os.environ["DATABASE_URL"] = "sqlite:///:memory:" # testlerin veritabanına dokunmaması için app import edilmeden ayarlanmalı
 
 from app import app
+
 
 def test_sahalar_sayfasi_acilir():
     client = app.test_client()
