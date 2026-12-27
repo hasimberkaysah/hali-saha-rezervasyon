@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template
 
+from admin import admin_bp
 from auth import auth_bp
 from models import Saha, db
 from profil import profil_bp
@@ -18,6 +19,7 @@ db.init_app(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(rezervasyon_bp)
 app.register_blueprint(profil_bp)
+app.register_blueprint(admin_bp)
 
 with app.app_context():
     db.create_all()
