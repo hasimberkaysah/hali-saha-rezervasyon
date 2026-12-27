@@ -14,6 +14,10 @@ class Kullanici(db.Model):
     telefon = db.Column(db.String(20), nullable=True)
     sifre_hash = db.Column(db.String(255), nullable=False)
     rol = db.Column(db.String(20), nullable=False, default="kullanici")
+    email_dogrulandi = db.Column(db.Boolean, nullable=False, default=False)
+    dogrulama_kodu = db.Column(db.String(6), nullable=True)
+    sifre_sifirlama_kodu = db.Column(db.String(6), nullable=True)
+    sifre_sifirlama_bitis = db.Column(db.DateTime, nullable=True)
     olusturma_tarihi = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
