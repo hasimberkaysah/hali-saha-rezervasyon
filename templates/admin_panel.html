@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block baslik %}Admin Paneli - Halı Saha Rezervasyon{% endblock %}
+
+{% block icerik %}
+<div class="admin-ust">
+    <div>
+        <h1 class="profil-baslik">Admin Paneli</h1>
+        <p class="profil-bilgi">Sistem özetini, rezervasyonları ve kullanıcıları buradan yönetebilirsiniz.</p>
+    </div>
+</div>
+
+<section class="admin-ozet-grid">
+    <div class="kart istatistik-kutu">
+        <span class="istatistik-sayi">{{ ozet.kullanici_sayisi }}</span>
+        <span class="istatistik-etiket">Toplam Kullanıcı</span>
+    </div>
+    <div class="kart istatistik-kutu">
+        <span class="istatistik-sayi">{{ ozet.aktif_saha_sayisi }} / {{ ozet.saha_sayisi }}</span>
+        <span class="istatistik-etiket">Aktif / Toplam Saha</span>
+    </div>
+    <div class="kart istatistik-kutu">
+        <span class="istatistik-sayi">{{ ozet.aktif_rezervasyon }}</span>
+        <span class="istatistik-etiket">Aktif Rezervasyon</span>
+    </div>
+    <div class="kart istatistik-kutu">
+        <span class="istatistik-sayi">{{ ozet.toplam_rezervasyon }}</span>
+        <span class="istatistik-etiket">Toplam Rezervasyon</span>
+    </div>
+</section>
+
+<section class="kart admin-bolum">
+    <h2>Tüm Rezervasyonlar</h2>
+    {% if rezervasyonlar %}
+        <div class="tablo-kapsayici">
+            <table class="admin-tablo">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Kullanıcı</th>
+                        <th>Saha</th>
+                        <th>Tarih</th>
+                        <th>Saat</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rezervasyonlar %}
+                        <tr>
+                            <td>{{ r.id }}</td>
+                            <td>{{ r.kullanici.ad_soyad if r.kullanici else "-" }}</td>
+                            <td>{{ r.saha.ad if r.saha else "-" }}</td>
+                            <td>{{ r.tarih.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ r.saat.strftime('%H:%M') }}</td>
+                            <td>
+                                <span class="durum-etiket {{ 'durum-pasif' if r.durum == 'iptal' else 'durum-aktif' }}">
+                                    {{ r.durum }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if r.durum != 'iptal' %}
+                                    <form method="POST" action="{{ url_for('admin.rezervasyon_iptal', rezervasyon_id=r.id) }}" class="satir-form">
+                                        <button type="submit" class="btn-kucuk btn-tehlike">İptal Et</button>
+                                    </form>
+                                {% else %}
+                                    <span class="metin-soluk">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="profil-aciklama">Henüz kayıtlı rezervasyon bulunmuyor.</p>
+    {% endif %}
+</section>
+
+<section class="kart admin-bolum">
+    <h2>Kayıtlı Kullanıcılar</h2>
+    {% if kullanicilar %}
+        <div class="tablo-kapsayici">
+            <table class="admin-tablo">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Telefon</th>
+                        <th>Rol</th>
+                        <th>Kayıt Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in kullanicilar %}
+                        <tr>
+                            <td>{{ k.id }}</td>
+                            <td>{{ k.ad_soyad }}</td>
+                            <td>{{ k.email }}</td>
+                            <td>{{ k.telefon or "-" }}</td>
+                            <td>
+                                <span class="rol-etiket">
+                                    {{ "Yönetici" if k.rol == "admin" else "Üye" }}
+                                </span>
+                            </td>
+                            <td>{{ k.olusturma_tarihi.strftime('%d.%m.%Y') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="profil-aciklama">Kayıtlı kullanıcı bulunmuyor.</p>
+    {% endif %}
+</section>
+{% endblock %}
