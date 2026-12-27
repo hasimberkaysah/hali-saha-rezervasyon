@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block baslik %}E-posta Doğrulama - Halı Saha Rezervasyon{% endblock %}
+
+{% block icerik %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>E-posta Doğrulama</h1>
+        <p class="auth-subtitle">E-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.</p>
+
+        <form method="POST" action="{{ url_for('auth.dogrula') }}">
+            <div class="form-group">
+                <label for="email">E-posta</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email }}"
+                    placeholder="ornek@mail.com"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="kod">Doğrulama Kodu</label>
+                <input
+                    type="text"
+                    id="kod"
+                    name="kod"
+                    maxlength="6"
+                    placeholder="6 haneli kod"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-primary">E-postayı Doğrula</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('auth.dogrulama_tekrar_gonder') }}" class="auth-footer">
+            <input type="hidden" name="email" value="{{ email }}">
+            <button type="submit" class="btn-ikincil">Kodu Tekrar Gönder</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('auth.giris') }}">Giriş sayfasına dön</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
