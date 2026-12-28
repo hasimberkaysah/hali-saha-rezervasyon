@@ -38,7 +38,7 @@ Halı saha sahiplerinin sahalarını yönetebildiği, kullanıcıların ise onli
 | Profil sayfası ve şifre değiştirme | Hilal Cem Hamdanoğulları |
 | Admin paneli ve saha yönetimi | Hilal Cem Hamdanoğulları |
 | Kayıt, profil ve admin testleri | Hilal Cem Hamdanoğulları |
-| Ortak: veritabanı modelleri, sayfa şablonu, CI ve ruff ayarları | Ortak |
+| Veritabanı modelleri, sayfa şablonu, CI ve ruff ayarları | Ortak |
 
 ## Kullanılan Teknolojiler
 
