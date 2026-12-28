@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
 
@@ -15,7 +16,7 @@ class Kullanici(db.Model):
     sifre_hash = db.Column(db.String(255), nullable=False)
     rol = db.Column(db.String(20), nullable=False, default="kullanici")
     olusturma_tarihi = db.Column(
-        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+        db.DateTime, nullable=False, default=lambda: datetime.now(UTC)
     )
 
     def sifre_ayarla(self, sifre: str) -> None:
@@ -52,7 +53,7 @@ class Rezervasyon(db.Model):
     tarih = db.Column(db.Date,nullable = False)
     saat = db.Column(db.Time,nullable = False)
     durum = db.Column(db.String(20),nullable = False,default = "rezervasyon onaylandı")
-    olusturulma_tarihi = db.Column(db.DateTime,nullable = False , default=lambda: datetime.now(timezone.utc) ) #rezervasyon oluşturulduğun o anki bilgisayar saatini alır
+    olusturulma_tarihi = db.Column(db.DateTime,nullable = False , default=lambda: datetime.now(UTC) ) #rezervasyon oluşturulduğun o anki bilgisayar saatini alır
 
     saha =  db.relationship("Saha", back_populates = "rezervasyonlar")
     kullanici = db.relationship("Kullanici")

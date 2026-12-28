@@ -6,6 +6,7 @@ os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pytest
+
 from app import app
 from models import Kullanici, db
 
@@ -25,13 +26,13 @@ def client():
 def test_kayit_sayfasi_aciliyor(client):
     response = client.get("/kayit")
     assert response.status_code == 200
-    assert "Kayıt Ol".encode("utf-8") in response.data
+    assert "Kayıt Ol".encode() in response.data
 
 
 def test_giris_sayfasi_aciliyor(client):
     response = client.get("/giris")
     assert response.status_code == 200
-    assert "Giriş Yap".encode("utf-8") in response.data
+    assert "Giriş Yap".encode() in response.data
 
 
 def test_basarili_kayit_ve_giris(client):
@@ -47,7 +48,7 @@ def test_basarili_kayit_ve_giris(client):
         follow_redirects=True,
     )
     assert kayit_cevap.status_code == 200
-    assert "Kayıt işlemi tamamlandı".encode("utf-8") in kayit_cevap.data
+    assert "Kayıt işlemi tamamlandı".encode() in kayit_cevap.data
 
     with app.app_context():
         kullanici = Kullanici.query.filter_by(email="hilal@ornek.com").first()
@@ -78,7 +79,7 @@ def test_ayni_email_ile_ikinci_kayit_engellenir(client):
     client.post("/kayit", data=veri)
     ikinci = client.post("/kayit", data=veri)
     assert ikinci.status_code == 200
-    assert "zaten bir hesap kayıtlı".encode("utf-8") in ikinci.data
+    assert "zaten bir hesap kayıtlı".encode() in ikinci.data
 
 
 def test_uyusmayan_sifre_ile_kayit_hatasi(client):
@@ -93,7 +94,7 @@ def test_uyusmayan_sifre_ile_kayit_hatasi(client):
         },
     )
     assert cevap.status_code == 200
-    assert "uyuşmuyor".encode("utf-8") in cevap.data
+    assert "uyuşmuyor".encode() in cevap.data
 
 
 def test_hatali_sifre_ile_giris(client):
@@ -115,7 +116,7 @@ def test_hatali_sifre_ile_giris(client):
         },
     )
     assert cevap.status_code == 200
-    assert "E-posta adresi veya şifre hatalı".encode("utf-8") in cevap.data
+    assert "E-posta adresi veya şifre hatalı".encode() in cevap.data
 
 
 def test_cikis_oturumu_temizler(client):

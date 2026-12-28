@@ -6,6 +6,7 @@ os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pytest
+
 from app import app
 from models import Kullanici, db
 
@@ -46,8 +47,8 @@ def test_profil_sayfasi_kullanici_bilgilerini_gosterir(client):
     _kayit_ve_giris(client)
     cevap = client.get("/profil")
     assert cevap.status_code == 200
-    assert "Hilal Cem".encode("utf-8") in cevap.data
-    assert "hilal@ornek.com".encode("utf-8") in cevap.data
+    assert b"Hilal Cem" in cevap.data
+    assert b"hilal@ornek.com" in cevap.data
 
 
 def test_profil_bilgileri_guncellenir(client):
@@ -62,7 +63,7 @@ def test_profil_bilgileri_guncellenir(client):
         follow_redirects=True,
     )
     assert cevap.status_code == 200
-    assert "Profil bilgileriniz güncellendi".encode("utf-8") in cevap.data
+    assert "Profil bilgileriniz güncellendi".encode() in cevap.data
 
     with app.app_context():
         kullanici = Kullanici.query.filter_by(email="yeni@ornek.com").first()
@@ -97,7 +98,7 @@ def test_baska_kullanicinin_emaili_alinamaz(client):
         follow_redirects=True,
     )
     assert cevap.status_code == 200
-    assert "başka bir hesap tarafından kullanılıyor".encode("utf-8") in cevap.data
+    assert "başka bir hesap tarafından kullanılıyor".encode() in cevap.data
 
 
 def test_sifre_degistirme_basarili(client):
@@ -112,7 +113,7 @@ def test_sifre_degistirme_basarili(client):
         follow_redirects=True,
     )
     assert cevap.status_code == 200
-    assert "Şifreniz başarıyla güncellendi".encode("utf-8") in cevap.data
+    assert "Şifreniz başarıyla güncellendi".encode() in cevap.data
 
     with app.app_context():
         kullanici = Kullanici.query.filter_by(email="hilal@ornek.com").first()
@@ -132,4 +133,4 @@ def test_yanlis_mevcut_sifre_ile_degistirme_engellenir(client):
         follow_redirects=True,
     )
     assert cevap.status_code == 200
-    assert "Mevcut şifreniz hatalı".encode("utf-8") in cevap.data
+    assert "Mevcut şifreniz hatalı".encode() in cevap.data

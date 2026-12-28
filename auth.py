@@ -1,4 +1,5 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+
 from models import Kullanici, db
 
 auth_bp = Blueprint("auth", __name__)
