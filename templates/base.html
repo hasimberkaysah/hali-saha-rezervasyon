@@ -16,6 +16,9 @@
             {% if session.get('kullanici_id') %}
                 <a href = "{{url_for('rezervasyon.rezervasyonlarim')}}" class = "{{'active' if request.endpoint == 'rezervasyon.rezervasyonlarim '}}">Rezervasyonlarım</a>
                 <a href="{{ url_for('profil.profil') }}" class="{{ 'active' if request.endpoint == 'profil.profil' }}">Profilim</a>
+                {% if session.get('kullanici_rol') == 'admin' %}
+                    <a href="{{ url_for('admin.panel') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">Admin Paneli</a>
+                {% endif %}
                 <a href="{{ url_for('auth.cikis') }}">Çıkış Yap</a>
             {% else %}
                 <a href="{{ url_for('auth.giris') }}" class="{{ 'active' if request.endpoint == 'auth.giris' }}">Giriş Yap</a>

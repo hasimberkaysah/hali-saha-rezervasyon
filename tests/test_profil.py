@@ -21,6 +21,7 @@ def client():
             yield test_client
         db.session.remove()
         db.drop_all()
+        db.create_all()
 
 
 def _kayit_ve_giris(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad="Hilal Cem"):
@@ -34,6 +35,10 @@ def _kayit_ve_giris(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad=
             "sifre_tekrar": sifre,
         },
     )
+    with app.app_context():
+        kullanici = Kullanici.query.filter_by(email=email).first()
+        kod = kullanici.dogrulama_kodu
+    client.post("/dogrula", data={"email": email, "kod": kod})
     client.post("/giris", data={"email": email, "sifre": sifre})
 
 
