@@ -11,16 +11,34 @@ Halı saha sahiplerinin sahalarını yönetebildiği, kullanıcıların ise onli
 
 ## Özellikler
 
-- Kullanıcı kaydı ve girişi
+- Kullanıcı kaydı, e-posta doğrulama (6 haneli kod) ve giriş
+- Şifre sıfırlama
 - Profil görüntüleme ve güncelleme, şifre değiştirme
 - Saha listeleme ve müsait saatleri görme
 - Rezervasyon oluşturma ve iptal etme
   - Aynı saha, gün ve saat iki kez alınamaz
   - Geçmiş zamana rezervasyon yapılamaz
   - Sadece kendi ve gelecekteki rezervasyonlar iptal edilebilir
-- Admin paneli (saha ve rezervasyon yönetimi)
+- Admin paneli: saha yönetimi, rezervasyonları görme ve iptal etme
 
-Proje geliştirme aşamasındadır.
+
+## Görev Dağılımı
+
+| Bölüm | Yapan |
+|---|---|
+| Anasayfa, Hakkında | Haşim Berkay ŞAH |
+| Saha listeleme | Haşim Berkay ŞAH |
+| Rezervasyon yapma (müsait saatler, çift rezervasyon engeli) | Haşim Berkay ŞAH |
+| Rezervasyonlarım ve rezervasyon iptali | Haşim Berkay ŞAH |
+| Giriş zorunluluğu (`giris_gerekli`, `yetki.py`) | Haşim Berkay ŞAH |
+| Admin yetkisi kontrolü (`admin_gerekli`, `yetki.py`) | Hilal Cem Hamdanoğulları |
+| Rezervasyon ve yetki testleri | Haşim Berkay ŞAH |
+| Kayıt, giriş, çıkış | Hilal Cem Hamdanoğulları |
+| E-posta doğrulama, şifre sıfırlama | Hilal Cem Hamdanoğulları |
+| Profil sayfası ve şifre değiştirme | Hilal Cem Hamdanoğulları |
+| Admin paneli ve saha yönetimi | Hilal Cem Hamdanoğulları |
+| Kayıt, profil ve admin testleri | Hilal Cem Hamdanoğulları |
+| Ortak: veritabanı modelleri, sayfa şablonu, CI ve ruff ayarları | Ortak |
 
 ## Kullanılan Teknolojiler
 
