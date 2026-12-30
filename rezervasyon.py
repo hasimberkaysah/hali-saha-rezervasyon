@@ -59,7 +59,9 @@ def rezervasyon_yap(saha_id):
 
         if saat in dolu_saatler(saha.id, tarih):
             flash("Seçtiğiniz saat dolu, lütfen başka bir saat seçin.", "error")
-            return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
+            return redirect(
+                url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
+            )
 
         yeni = Rezervasyon(
             kullanici_id=session["kullanici_id"],
@@ -72,12 +74,19 @@ def rezervasyon_yap(saha_id):
         try:
             db.session.commit()
         except IntegrityError:  # İki kişi aynı anda aynı saati almaya çalışırsa veritabanı engeller
-            db.session.rollback() # hata olan işlem geri döndü
+            db.session.rollback()  # hata olan işlem geri döndü
             flash("Bu saat az önce başkası tarafından alındı.", "error")
-            return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
+            return redirect(
+                url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
+            )
 
-        flash(f"Rezervasyonunuz oluşturuldu: {tarih.strftime('%d.%m.%Y')} {saat.strftime('%H:%M')}", "success")
-        return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
+        flash(
+            f"Rezervasyonunuz oluşturuldu: {tarih.strftime('%d.%m.%Y')} {saat.strftime('%H:%M')}",
+            "success",
+        )
+        return redirect(
+            url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
+        )
 
     tarih = tarih_coz(request.args.get("tarih"))
     if tarih is not None and tarih < bugun:
@@ -104,35 +113,36 @@ def rezervasyon_yap(saha_id):
         saatler=saatler,
     )
 
+
 @rezervasyon_bp.route("/rezervasyonlarim")
 @giris_gerekli
 def rezervasyonlarim():
     kayitlar = (
-        Rezervasyon.query
-        .filter_by(kullanici_id = session["kullanici_id"])
-        .order_by(Rezervasyon.tarih.desc(),Rezervasyon.saat.desc())
+        Rezervasyon.query.filter_by(kullanici_id=session["kullanici_id"])
+        .order_by(Rezervasyon.tarih.desc(), Rezervasyon.saat.desc())
         .all()
-        )
-    return render_template("rezervasyonlarim.html", rezervasyonlar = kayitlar, bugun = date.today())
+    )
+    return render_template("rezervasyonlarim.html", rezervasyonlar=kayitlar, bugun=date.today())
 
-@rezervasyon_bp.route("/rezervasyon/<int:rezervasyon_id>/iptal", methods = ["POST"])
+
+@rezervasyon_bp.route("/rezervasyon/<int:rezervasyon_id>/iptal", methods=["POST"])
 @giris_gerekli
 def rezervasyon_iptal(rezervasyon_id):
-    kayit = db.session.get(Rezervasyon , rezervasyon_id)
+    kayit = db.session.get(Rezervasyon, rezervasyon_id)
 
     if kayit is None or kayit.kullanici_id != session["kullanici_id"]:
-        flash("Rezervasyon bulunumadı.","error")
+        flash("Rezervasyon bulunumadı.", "error")
         return redirect(url_for("rezervasyon.rezervasyonlarim"))
 
     if kayit == "iptal":
-        flash("Bu rezervasyon iptal edilmiş.","error")
+        flash("Bu rezervasyon iptal edilmiş.", "error")
         return redirect(url_for("rezervasyon.rezervasyonlarim"))
 
     if kayit.tarih < date.today():
-        flash("Bu rezervasyonun tarihi geçtiği için iptal edilemez.","error")
+        flash("Bu rezervasyonun tarihi geçtiği için iptal edilemez.", "error")
         return redirect(url_for("rezervasyon.rezervasyonlarim"))
 
     kayit.durum = "iptal"
     db.session.commit()
-    flash("Rezervasyonunuz iptal edildi.","success")
+    flash("Rezervasyonunuz iptal edildi.", "success")
     return redirect(url_for("rezervasyon.rezervasyonlarim"))

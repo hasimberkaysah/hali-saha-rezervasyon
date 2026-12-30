@@ -27,9 +27,7 @@ def client():
 
 def _kullanici_olustur_ve_giris(client, email, sifre="sifre123", rol="kullanici"):
     with app.app_context():
-        kullanici = Kullanici(
-            ad_soyad="Test Hesap", email=email, rol=rol, email_dogrulandi=True
-        )
+        kullanici = Kullanici(ad_soyad="Test Hesap", email=email, rol=rol, email_dogrulandi=True)
         kullanici.sifre_ayarla(sifre)
         db.session.add(kullanici)
         db.session.commit()
