@@ -692,3 +692,39 @@ body {
 .metin-soluk {
     color: #9aa5b1;
 }
+
+.admin-btn {
+    width: auto;
+    padding: 10px 20px;
+}
+
+.form-satir {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.islem-grubu {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-duzenle {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.btn-duzenle:hover {
+    background-color: #c8e6c9;
+}
+
+.btn-durum {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.btn-durum:hover {
+    background-color: #dbeafe;
+}
