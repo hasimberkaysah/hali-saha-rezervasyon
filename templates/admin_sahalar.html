@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block baslik %}Saha Yönetimi - Admin Paneli{% endblock %}
+
+{% block icerik %}
+<div class="admin-ust">
+    <div>
+        <h1 class="profil-baslik">Admin Saha Yönetimi</h1>
+        <p class="profil-bilgi">Yeni saha ekleyebilir, mevcut sahaları düzenleyebilir veya durumunu değiştirebilirsiniz.</p>
+    </div>
+    <div class="admin-aksiyonlar">
+        <a href="{{ url_for('admin.panel') }}" class="btn-ikincil">Admin Paneline Dön</a>
+    </div>
+</div>
+
+<section class="kart admin-bolum">
+    <h2>Yeni Saha Ekle</h2>
+    <form method="POST" action="{{ url_for('admin.saha_ekle') }}" class="saha-ekle-form">
+        <div class="form-satir">
+            <div class="form-group">
+                <label for="ad">Saha Adı *</label>
+                <input
+                    type="text"
+                    id="ad"
+                    name="ad"
+                    value="{{ form_verisi.get('ad', '') }}"
+                    placeholder="Örn: Kapalı Saha 2"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="saatlik_fiyat">Saatlik Fiyat (TL) *</label>
+                <input
+                    type="number"
+                    id="saatlik_fiyat"
+                    name="saatlik_fiyat"
+                    value="{{ form_verisi.get('saatlik_fiyat', '') }}"
+                    placeholder="Örn: 3000"
+                    min="1"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="aciklama">Açıklama</label>
+            <input
+                type="text"
+                id="aciklama"
+                name="aciklama"
+                value="{{ form_verisi.get('aciklama', '') }}"
+                placeholder="Örn: 14 kişi rahat oynayabilir, zemin yenilendi."
+            >
+        </div>
+
+        <button type="submit" class="btn-primary admin-btn">Saha Ekle</button>
+    </form>
+</section>
+
+<section class="kart admin-bolum">
+    <h2>Mevcut Sahalar</h2>
+    {% if sahalar %}
+        <div class="tablo-kapsayici">
+            <table class="admin-tablo">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Saha Adı</th>
+                        <th>Saatlik Fiyat</th>
+                        <th>Açıklama</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for saha in sahalar %}
+                        <tr>
+                            <td>{{ saha.id }}</td>
+                            <td>{{ saha.ad }}</td>
+                            <td>{{ saha.saatlik_fiyat }} TL</td>
+                            <td>{{ saha.aciklama or "-" }}</td>
+                            <td>
+                                <span class="durum-etiket {{ 'durum-aktif' if saha.aktif else 'durum-pasif' }}">
+                                    {{ "Aktif" if saha.aktif else "Pasif" }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="islem-grubu">
+                                    <a href="{{ url_for('admin.saha_duzenle_form', saha_id=saha.id) }}" class="btn-kucuk btn-duzenle">Düzenle</a>
+
+                                    <form method="POST" action="{{ url_for('admin.saha_durum_degistir', saha_id=saha.id) }}" class="satir-form">
+                                        <button type="submit" class="btn-kucuk btn-durum">
+                                            {{ "Pasife Al" if saha.aktif else "Aktif Et" }}
+                                        </button>
+                                    </form>
+
+                                    <form method="POST" action="{{ url_for('admin.saha_sil', saha_id=saha.id) }}" class="satir-form">
+                                        <button type="submit" class="btn-kucuk btn-tehlike">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="profil-aciklama">Henüz kayıtlı saha yok. Yukarıdaki formdan yeni saha ekleyebilirsiniz.</p>
+    {% endif %}
+</section>
+{% endblock %}
