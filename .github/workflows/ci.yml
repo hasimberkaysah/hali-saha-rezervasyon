@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
@@ -16,13 +17,32 @@ jobs:
       - name: Python kur
         uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          python-version: "3.14"
 
       - name: Paketleri kur
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
+        run: python -m pip install -r requirements.txt
 
-      - name: Testleri çalıştır
-        run: pytest
+      - name: Stil kontrolü
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+
+      - name: Tarayıcıyı kur
+        run: python -m playwright install --with-deps chromium
+
+      - name: Uygulamayı başlat
+        run: |
+          python sahalar.py
+          python app.py &
+          sleep 5
+
+      - name: Testler
+        run: python -m pytest -v
+
+  yayin:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: yayin
+    steps:
+      - run: echo "${{ github.ref_name }} yayına hazır"

@@ -7,7 +7,7 @@ import pytest
 from app import app
 
 
-@pytest.mark.parametrize("adres",["/rezervasyon/1","/rezervasyonlarim"])
+@pytest.mark.parametrize("adres", ["/rezervasyon/1", "/rezervasyonlarim"])
 def test_girissiz_kullanici_giris_sayfasina_yonlendirir(adres):
     cevap = app.test_client().get(adres)
 

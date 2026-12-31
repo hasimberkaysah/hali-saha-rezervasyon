@@ -1,5 +1,7 @@
 # hali-saha-rezervasyon
 
+![CI](https://github.com/hasimberkaysah/hali-saha-rezervasyon/actions/workflows/ci.yml/badge.svg)
+
 Halı saha sahiplerinin sahalarını yönetebildiği, kullanıcıların ise online rezervasyon yapabildiği Flask tabanlı web uygulaması.
 
 ## Ekip
@@ -42,10 +44,10 @@ Halı saha sahiplerinin sahalarını yönetebildiği, kullanıcıların ise onli
 
 ## Kullanılan Teknolojiler
 
-- Python 3.12, Flask, Flask-SQLAlchemy
+- Python 3.14, Flask, Flask-SQLAlchemy
 - SQLite
-- pytest (test), ruff (kod denetimi)
-- GitHub Actions (otomatik test)
+- pytest (birim/entegrasyon testi), Playwright (uçtan uca tarayıcı testi), ruff (statik kod denetimi ve formatlama)
+- GitHub Actions (CI) ve Dependabot
 
 ## Kurulum
 
@@ -76,25 +78,28 @@ Tarayıcıda `http://127.0.0.1:5000` adresini açın.
 ## Testler ve Kod Denetimi
 
 ```bash
-pytest
-ruff check .
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -v
 ```
 
-Testler gerçek veritabanına dokunmaz, geçici bir bellek veritabanı kullanır.
+Birim testleri gerçek veritabanına dokunmaz, geçici bir bellek veritabanı kullanır. Uçtan uca tarayıcı testleri (`tests/test_tarayici.py`) çalışırken uygulamanın `http://127.0.0.1:5000` adresinde açık olması gerekir.
 
 ## Proje Yapısı
 
 ```
 app.py            Uygulama, anasayfa, hakkında, saha listesi
-auth.py           Kayıt, giriş, çıkış
-profil.py         Profil sayfaları
+auth.py           Kayıt, e-posta doğrulama, giriş, şifre sıfırlama, çıkış
+mail.py           6 haneli kod üretimi ve SMTP e-posta gönderimi
+profil.py         Profil sayfaları ve şifre değiştirme
+admin.py          Admin paneli ve saha yönetimi
 rezervasyon.py    Rezervasyon yapma, listeleme, iptal
-yetki.py          Giriş zorunluluğu (giris_gerekli)
+yetki.py          Giriş ve admin yetki kontrolü (giris_gerekli, admin_gerekli)
 models.py         Veritabanı modelleri
 sahalar.py        Örnek saha verisi
 templates/        HTML şablonları
 static/           CSS
-tests/            pytest testleri
+tests/            pytest ve Playwright testleri
 ```
 
 ## Çalışma Düzeni
