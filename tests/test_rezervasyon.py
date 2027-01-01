@@ -187,7 +187,7 @@ def test_baskasinin_rezervasyonu_iptal_edilemez(hazir):
         "INSERT INTO kullanicilar (ad_soyad , email , sifre_hash) VALUES ('deneme', 'deneme@test.com','x')"
     ).lastrowid
     baglanti_al().commit()
-    rezervasyon_id = rezervasyon_ekle(baska , s, date(2045,12,12))   
+    rezervasyon_id = rezervasyon_ekle(baska , s, date(2045,12,12))
 
     istemci.post(f"/rezervasyon/{rezervasyon_id}/iptal")
 

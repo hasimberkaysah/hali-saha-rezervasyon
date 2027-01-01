@@ -15,7 +15,7 @@ with app.app_context():
             ORNEK_SAHALAR,
         )
         db.commit()
-    
+
         print("Sahalar eklendi")
     else:
         print("Sahalar zaten ekli")
