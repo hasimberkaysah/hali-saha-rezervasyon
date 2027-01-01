@@ -1,9 +1,21 @@
+from datetime import datetime
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from models import Kullanici, Rezervasyon, Saha, db
+from db import baglanti_al
 from yetki import admin_gerekli
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+
+def _tarih_bicimle(metin):
+    """ISO tarih metnini GG.AA.YYYY biçimine çevirir."""
+    if not metin:
+        return "-"
+    try:
+        return datetime.fromisoformat(metin).strftime("%d.%m.%Y")
+    except ValueError:
+        return metin[:10]
 
 
 def _saha_formu_dogrula(form):
@@ -34,15 +46,46 @@ def _saha_formu_dogrula(form):
 @admin_gerekli
 def panel():
     """Admin ana panelini özet istatistikler, rezervasyonlar ve kullanıcılarla gösterir."""
+    db = baglanti_al()
     ozet = {
-        "kullanici_sayisi": Kullanici.query.count(),
-        "saha_sayisi": Saha.query.count(),
-        "aktif_saha_sayisi": Saha.query.filter_by(aktif=True).count(),
-        "toplam_rezervasyon": Rezervasyon.query.count(),
-        "aktif_rezervasyon": Rezervasyon.query.filter(Rezervasyon.durum != "iptal").count(),
+        "kullanici_sayisi": db.execute("SELECT COUNT(*) FROM kullanicilar").fetchone()[0],
+        "saha_sayisi": db.execute("SELECT COUNT(*) FROM sahalar").fetchone()[0],
+        "aktif_saha_sayisi": db.execute("SELECT COUNT(*) FROM sahalar WHERE aktif = 1").fetchone()[0],
+        "toplam_rezervasyon": db.execute("SELECT COUNT(*) FROM rezervasyonlar").fetchone()[0],
+        "aktif_rezervasyon": db.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE durum != 'iptal'").fetchone()[0],
     }
-    rezervasyonlar = Rezervasyon.query.order_by(Rezervasyon.tarih.desc(), Rezervasyon.saat.desc()).all()
-    kullanicilar = Kullanici.query.order_by(Kullanici.id.desc()).all()
+
+    rezervasyon_satirlari = db.execute(
+        "SELECT r.id, r.tarih, r.saat, r.durum, k.ad_soyad AS kullanici_ad, s.ad AS saha_ad "
+        "FROM rezervasyonlar r "
+        "JOIN kullanicilar k ON r.kullanici_id = k.id "
+        "JOIN sahalar s ON r.saha_id = s.id "
+        "ORDER BY r.tarih DESC, r.saat DESC"
+    ).fetchall()
+    rezervasyonlar = [
+        {
+            "id": r["id"],
+            "kullanici_ad": r["kullanici_ad"],
+            "saha_ad": r["saha_ad"],
+            "tarih": _tarih_bicimle(r["tarih"]),
+            "saat": r["saat"][:5],
+            "durum": r["durum"],
+        }
+        for r in rezervasyon_satirlari
+    ]
+
+    kullanici_satirlari = db.execute("SELECT * FROM kullanicilar ORDER BY id DESC").fetchall()
+    kullanicilar = [
+        {
+            "id": k["id"],
+            "ad_soyad": k["ad_soyad"],
+            "email": k["email"],
+            "telefon": k["telefon"],
+            "rol": k["rol"],
+            "kayit_tarihi": _tarih_bicimle(k["olusturma_tarihi"]),
+        }
+        for k in kullanici_satirlari
+    ]
 
     return render_template(
         "admin_panel.html",
@@ -56,17 +99,18 @@ def panel():
 @admin_gerekli
 def rezervasyon_iptal(rezervasyon_id):
     """Admin yetkisiyle seçilen rezervasyonu iptal eder."""
-    rezervasyon = db.session.get(Rezervasyon, rezervasyon_id)
+    db = baglanti_al()
+    rezervasyon = db.execute("SELECT id, durum FROM rezervasyonlar WHERE id = ?", (rezervasyon_id,)).fetchone()
     if rezervasyon is None:
         flash("Rezervasyon bulunamadı.", "error")
         return redirect(url_for("admin.panel"))
 
-    if rezervasyon.durum == "iptal":
+    if rezervasyon["durum"] == "iptal":
         flash("Bu rezervasyon zaten iptal edilmiş.", "info")
         return redirect(url_for("admin.panel"))
 
-    rezervasyon.durum = "iptal"
-    db.session.commit()
+    db.execute("UPDATE rezervasyonlar SET durum = 'iptal' WHERE id = ?", (rezervasyon_id,))
+    db.commit()
     flash("Rezervasyon iptal edildi.", "success")
     return redirect(url_for("admin.panel"))
 
@@ -75,7 +119,7 @@ def rezervasyon_iptal(rezervasyon_id):
 @admin_gerekli
 def sahalar():
     """Admin saha yönetimi sayfasını listeler."""
-    tum_sahalar = Saha.query.order_by(Saha.id.asc()).all()
+    tum_sahalar = baglanti_al().execute("SELECT * FROM sahalar ORDER BY id ASC").fetchall()
     return render_template("admin_sahalar.html", sahalar=tum_sahalar, form_verisi={})
 
 
@@ -83,10 +127,11 @@ def sahalar():
 @admin_gerekli
 def saha_ekle():
     """Yeni bir halı saha kaydı oluşturur."""
+    db = baglanti_al()
     veri, hata = _saha_formu_dogrula(request.form)
     if hata:
         flash(hata, "error")
-        tum_sahalar = Saha.query.order_by(Saha.id.asc()).all()
+        tum_sahalar = db.execute("SELECT * FROM sahalar ORDER BY id ASC").fetchall()
         form_verisi = {
             "ad": request.form.get("ad", "").strip(),
             "saatlik_fiyat": request.form.get("saatlik_fiyat", "").strip(),
@@ -97,14 +142,11 @@ def saha_ekle():
             400,
         )
 
-    yeni_saha = Saha(
-        ad=veri["ad"],
-        saatlik_fiyat=veri["saatlik_fiyat"],
-        aciklama=veri["aciklama"],
-        aktif=True,
+    db.execute(
+        "INSERT INTO sahalar (ad, saatlik_fiyat, aciklama, aktif) VALUES (?, ?, ?, 1)",
+        (veri["ad"], veri["saatlik_fiyat"], veri["aciklama"]),
     )
-    db.session.add(yeni_saha)
-    db.session.commit()
+    db.commit()
     flash("Yeni saha başarıyla eklendi.", "success")
     return redirect(url_for("admin.sahalar"))
 
@@ -113,7 +155,7 @@ def saha_ekle():
 @admin_gerekli
 def saha_duzenle_form(saha_id):
     """Mevcut sahanın düzenleme formunu açar."""
-    saha = db.session.get(Saha, saha_id)
+    saha = baglanti_al().execute("SELECT * FROM sahalar WHERE id = ?", (saha_id,)).fetchone()
     if saha is None:
         flash("Düzenlenecek saha bulunamadı.", "error")
         return redirect(url_for("admin.sahalar"))
@@ -124,7 +166,8 @@ def saha_duzenle_form(saha_id):
 @admin_gerekli
 def saha_duzenle(saha_id):
     """Mevcut saha bilgilerini günceller."""
-    saha = db.session.get(Saha, saha_id)
+    db = baglanti_al()
+    saha = db.execute("SELECT * FROM sahalar WHERE id = ?", (saha_id,)).fetchone()
     if saha is None:
         flash("Düzenlenecek saha bulunamadı.", "error")
         return redirect(url_for("admin.sahalar"))
@@ -134,10 +177,11 @@ def saha_duzenle(saha_id):
         flash(hata, "error")
         return render_template("admin_saha_duzenle.html", saha=saha), 400
 
-    saha.ad = veri["ad"]
-    saha.saatlik_fiyat = veri["saatlik_fiyat"]
-    saha.aciklama = veri["aciklama"]
-    db.session.commit()
+    db.execute(
+        "UPDATE sahalar SET ad = ?, saatlik_fiyat = ?, aciklama = ? WHERE id = ?",
+        (veri["ad"], veri["saatlik_fiyat"], veri["aciklama"], saha_id),
+    )
+    db.commit()
     flash("Saha bilgileri güncellendi.", "success")
     return redirect(url_for("admin.sahalar"))
 
@@ -146,14 +190,16 @@ def saha_duzenle(saha_id):
 @admin_gerekli
 def saha_durum_degistir(saha_id):
     """Sahanın aktif/pasif durumunu değiştirir."""
-    saha = db.session.get(Saha, saha_id)
+    db = baglanti_al()
+    saha = db.execute("SELECT id, aktif FROM sahalar WHERE id = ?", (saha_id,)).fetchone()
     if saha is None:
         flash("Saha bulunamadı.", "error")
         return redirect(url_for("admin.sahalar"))
 
-    saha.aktif = not saha.aktif
-    db.session.commit()
-    mesaj = "Saha aktif edildi." if saha.aktif else "Saha pasife alındı."
+    yeni_durum = 0 if saha["aktif"] else 1
+    db.execute("UPDATE sahalar SET aktif = ? WHERE id = ?", (yeni_durum, saha_id))
+    db.commit()
+    mesaj = "Saha aktif edildi." if yeni_durum else "Saha pasife alındı."
     flash(mesaj, "success")
     return redirect(url_for("admin.sahalar"))
 
@@ -162,19 +208,21 @@ def saha_durum_degistir(saha_id):
 @admin_gerekli
 def saha_sil(saha_id):
     """Rezervasyonu bulunmayan sahayı kalıcı olarak siler."""
-    saha = db.session.get(Saha, saha_id)
+    db = baglanti_al()
+    saha = db.execute("SELECT id FROM sahalar WHERE id = ?", (saha_id,)).fetchone()
     if saha is None:
         flash("Silinecek saha bulunamadı.", "error")
         return redirect(url_for("admin.sahalar"))
 
-    if saha.rezervasyonlar:
+    rezervasyon_sayisi = db.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE saha_id = ?", (saha_id,)).fetchone()[0]
+    if rezervasyon_sayisi > 0:
         flash(
             "Bu sahaya ait rezervasyon bulunduğu için silinemez; pasife alabilirsiniz.",
             "error",
         )
         return redirect(url_for("admin.sahalar"))
 
-    db.session.delete(saha)
-    db.session.commit()
+    db.execute("DELETE FROM sahalar WHERE id = ?", (saha_id,))
+    db.commit()
     flash("Saha kalıcı olarak silindi.", "success")
     return redirect(url_for("admin.sahalar"))

@@ -44,8 +44,8 @@ Halı saha sahiplerinin sahalarını yönetebildiği, kullanıcıların ise onli
 
 ## Kullanılan Teknolojiler
 
-- Python 3.14, Flask, Flask-SQLAlchemy
-- SQLite
+- Python 3.14, Flask
+- SQLite (`sqlite3`)
 - pytest (birim/entegrasyon testi), Playwright (uçtan uca tarayıcı testi), ruff (statik kod denetimi ve formatlama)
 - GitHub Actions (CI) ve Dependabot
 
@@ -95,7 +95,8 @@ profil.py         Profil sayfaları ve şifre değiştirme
 admin.py          Admin paneli ve saha yönetimi
 rezervasyon.py    Rezervasyon yapma, listeleme, iptal
 yetki.py          Giriş ve admin yetki kontrolü (giris_gerekli, admin_gerekli)
-models.py         Veritabanı modelleri
+db.py             SQLite bağlantı ve şema kurulum yardımcıları
+schema.sql        SQLite veritabanı tablo şeması
 sahalar.py        Örnek saha verisi
 templates/        HTML şablonları
 static/           CSS

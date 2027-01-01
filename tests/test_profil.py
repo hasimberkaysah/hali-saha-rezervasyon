@@ -1,27 +1,6 @@
-import os
-import sys
+from werkzeug.security import check_password_hash
 
-os.environ["DATABASE_URL"] = "sqlite:///:memory:"
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-import pytest
-
-from app import app
-from models import Kullanici, db
-
-
-@pytest.fixture
-def client():
-    app.config["TESTING"] = True
-    with app.app_context():
-        db.drop_all()
-        db.create_all()
-        with app.test_client() as test_client:
-            yield test_client
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+from db import baglanti_al
 
 
 def _kayit_ve_giris(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad="Hilal Cem"):
@@ -35,9 +14,7 @@ def _kayit_ve_giris(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad=
             "sifre_tekrar": sifre,
         },
     )
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email=email).first()
-        kod = kullanici.dogrulama_kodu
+    kod = baglanti_al().execute("SELECT dogrulama_kodu FROM kullanicilar WHERE email = ?", (email,)).fetchone()["dogrulama_kodu"]
     client.post("/dogrula", data={"email": email, "kod": kod})
     client.post("/giris", data={"email": email, "sifre": sifre})
 
@@ -52,8 +29,8 @@ def test_profil_sayfasi_kullanici_bilgilerini_gosterir(client):
     _kayit_ve_giris(client)
     cevap = client.get("/profil")
     assert cevap.status_code == 200
-    assert b"Hilal Cem" in cevap.data
-    assert b"hilal@ornek.com" in cevap.data
+    assert "Hilal Cem".encode() in cevap.data
+    assert "hilal@ornek.com".encode() in cevap.data
 
 
 def test_profil_bilgileri_guncellenir(client):
@@ -70,11 +47,10 @@ def test_profil_bilgileri_guncellenir(client):
     assert cevap.status_code == 200
     assert "Profil bilgileriniz güncellendi".encode() in cevap.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="yeni@ornek.com").first()
-        assert kullanici is not None
-        assert kullanici.ad_soyad == "Hilal Cem Yeni"
-        assert kullanici.telefon == "05559998877"
+    kullanici = baglanti_al().execute("SELECT * FROM kullanicilar WHERE email = ?", ("yeni@ornek.com",)).fetchone()
+    assert kullanici is not None
+    assert kullanici["ad_soyad"] == "Hilal Cem Yeni"
+    assert kullanici["telefon"] == "05559998877"
 
     with client.session_transaction() as oturum:
         assert oturum["kullanici_ad"] == "Hilal Cem Yeni"
@@ -120,10 +96,9 @@ def test_sifre_degistirme_basarili(client):
     assert cevap.status_code == 200
     assert "Şifreniz başarıyla güncellendi".encode() in cevap.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="hilal@ornek.com").first()
-        assert kullanici.sifre_kontrol("yenisifre123")
-        assert not kullanici.sifre_kontrol("gizli123")
+    kullanici = baglanti_al().execute("SELECT sifre_hash FROM kullanicilar WHERE email = ?", ("hilal@ornek.com",)).fetchone()
+    assert check_password_hash(kullanici["sifre_hash"], "yenisifre123")
+    assert not check_password_hash(kullanici["sifre_hash"], "gizli123")
 
 
 def test_yanlis_mevcut_sifre_ile_degistirme_engellenir(client):

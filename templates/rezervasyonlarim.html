@@ -20,9 +20,9 @@
     <tbody>
         {% for r in rezervasyonlar %}
         <tr>
-            <td>{{r.saha.ad}}</td>
+            <td>{{r.saha_ad}}</td>
             <td>{{r.tarih.strftime('%d.%m.%Y')}}</td>
-            <td>{{r.saat.strftime('%H:%M')}}</td>
+            <td>{{r.saat}}</td>
             <td>
                 {% if r.durum == 'iptal' %}
                     <span class = "durum durum-iptal">İptal edildi</span>

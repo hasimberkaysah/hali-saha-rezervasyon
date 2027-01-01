@@ -1,29 +1,9 @@
-import os
-import sys
 from datetime import timedelta
 
-os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+from werkzeug.security import check_password_hash
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-import pytest
-
-from app import app
 from auth import _simdi_utc
-from models import Kullanici, db
-
-
-@pytest.fixture
-def client():
-    app.config["TESTING"] = True
-    with app.app_context():
-        db.drop_all()
-        db.create_all()
-        with app.test_client() as test_client:
-            yield test_client
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+from db import baglanti_al
 
 
 def _kayit_ol(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad="Hilal Cem"):
@@ -40,10 +20,12 @@ def _kayit_ol(client, email="hilal@ornek.com", sifre="gizli123", ad_soyad="Hilal
     )
 
 
+def _kullanici_getir(email):
+    return baglanti_al().execute("SELECT * FROM kullanicilar WHERE email = ?", (email,)).fetchone()
+
+
 def _eposta_dogrula(client, email="hilal@ornek.com"):
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email=email).first()
-        kod = kullanici.dogrulama_kodu
+    kod = _kullanici_getir(email)["dogrulama_kodu"]
     return client.post("/dogrula", data={"email": email, "kod": kod}, follow_redirects=True)
 
 
@@ -65,22 +47,20 @@ def test_basarili_kayit_dogrulama_ve_giris(client):
     assert kayit_cevap.status_code == 200
     assert "6 haneli kodu girin".encode() in kayit_cevap.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="hilal@ornek.com").first()
-        assert kullanici is not None
-        assert kullanici.email_dogrulandi is False
-        assert len(kullanici.dogrulama_kodu) == 6
-        assert kullanici.sifre_hash != "gizli123"
-        assert kullanici.sifre_kontrol("gizli123")
+    kullanici = _kullanici_getir("hilal@ornek.com")
+    assert kullanici is not None
+    assert kullanici["email_dogrulandi"] == 0
+    assert len(kullanici["dogrulama_kodu"]) == 6
+    assert kullanici["sifre_hash"] != "gizli123"
+    assert check_password_hash(kullanici["sifre_hash"], "gizli123")
 
     dogrula_cevap = _eposta_dogrula(client)
     assert dogrula_cevap.status_code == 200
     assert "E-posta adresiniz doğrulandı".encode() in dogrula_cevap.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="hilal@ornek.com").first()
-        assert kullanici.email_dogrulandi is True
-        assert kullanici.dogrulama_kodu is None
+    kullanici = _kullanici_getir("hilal@ornek.com")
+    assert kullanici["email_dogrulandi"] == 1
+    assert kullanici["dogrulama_kodu"] is None
 
     giris_cevap = client.post(
         "/giris",
@@ -111,9 +91,8 @@ def test_yanlis_dogrulama_kodu_reddedilir(client):
     assert cevap.status_code == 200
     assert "doğrulama kodu hatalı".encode() in cevap.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="kod@ornek.com").first()
-        assert kullanici.email_dogrulandi is False
+    kullanici = _kullanici_getir("kod@ornek.com")
+    assert kullanici["email_dogrulandi"] == 0
 
 
 def test_dogrulama_kodu_tekrar_gonderilir(client):
@@ -185,10 +164,8 @@ def test_sifremi_unuttum_ve_sifre_sifirlama_basarili(client):
     assert istek.status_code == 200
     assert "şifre sıfırlama kodu gönderildi".encode() in istek.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="unuttum@ornek.com").first()
-        kod = kullanici.sifre_sifirlama_kodu
-        assert kod is not None and len(kod) == 6
+    kod = _kullanici_getir("unuttum@ornek.com")["sifre_sifirlama_kodu"]
+    assert kod is not None and len(kod) == 6
 
     sifirla = client.post(
         "/sifre-sifirla",
@@ -203,11 +180,10 @@ def test_sifremi_unuttum_ve_sifre_sifirlama_basarili(client):
     assert sifirla.status_code == 200
     assert "Şifreniz başarıyla sıfırlandı".encode() in sifirla.data
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="unuttum@ornek.com").first()
-        assert kullanici.sifre_kontrol("yeni1234")
-        assert kullanici.sifre_sifirlama_kodu is None
-        assert kullanici.sifre_sifirlama_bitis is None
+    kullanici = _kullanici_getir("unuttum@ornek.com")
+    assert check_password_hash(kullanici["sifre_hash"], "yeni1234")
+    assert kullanici["sifre_sifirlama_kodu"] is None
+    assert kullanici["sifre_sifirlama_bitis"] is None
 
     giris = client.post(
         "/giris",
@@ -222,11 +198,15 @@ def test_suresi_dolmus_sifirlama_kodu_reddedilir(client):
     _eposta_dogrula(client, email="sure@ornek.com")
     client.post("/sifremi-unuttum", data={"email": "sure@ornek.com"})
 
-    with app.app_context():
-        kullanici = Kullanici.query.filter_by(email="sure@ornek.com").first()
-        kod = kullanici.sifre_sifirlama_kodu
-        kullanici.sifre_sifirlama_bitis = _simdi_utc() - timedelta(minutes=1)
-        db.session.commit()
+    kullanici = _kullanici_getir("sure@ornek.com")
+    kod = kullanici["sifre_sifirlama_kodu"]
+    gecmis = (_simdi_utc() - timedelta(minutes=1)).isoformat()
+    db = baglanti_al()
+    db.execute(
+        "UPDATE kullanicilar SET sifre_sifirlama_bitis = ? WHERE id = ?",
+        (gecmis, kullanici["id"]),
+    )
+    db.commit()
 
     cevap = client.post(
         "/sifre-sifirla",
