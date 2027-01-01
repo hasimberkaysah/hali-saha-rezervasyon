@@ -9,11 +9,6 @@ from rezervasyon import rezervasyon_bp
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "hali-saha-gizli-anahtar")
-<<<<<<< HEAD
-=======
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///hali_saha.db")
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
->>>>>>> origin/main
 
 os.makedirs(app.instance_path, exist_ok=True)
 app.config["DATABASE"] = os.environ.get("DATABASE" , os.path.join(app.instance_path,"hali_saha.db"))
