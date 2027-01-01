@@ -1,19 +1,16 @@
 import os
 
 from flask import Flask, render_template
-from db import baglanti_al , uygulamaya_bagla
+
 from admin import admin_bp
 from auth import auth_bp
+from db import baglanti_al, uygulamaya_bagla
 from profil import profil_bp
 from rezervasyon import rezervasyon_bp
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "hali-saha-gizli-anahtar")
-<<<<<<< HEAD
-=======
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///hali_saha.db")
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
->>>>>>> origin/main
+
 
 os.makedirs(app.instance_path, exist_ok=True)
 app.config["DATABASE"] = os.environ.get("DATABASE" , os.path.join(app.instance_path,"hali_saha.db"))
