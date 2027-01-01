@@ -52,10 +52,10 @@
                     {% for r in rezervasyonlar %}
                         <tr>
                             <td>{{ r.id }}</td>
-                            <td>{{ r.kullanici.ad_soyad if r.kullanici else "-" }}</td>
-                            <td>{{ r.saha.ad if r.saha else "-" }}</td>
-                            <td>{{ r.tarih.strftime('%d.%m.%Y') }}</td>
-                            <td>{{ r.saat.strftime('%H:%M') }}</td>
+                            <td>{{ r.kullanici_ad }}</td>
+                            <td>{{ r.saha_ad }}</td>
+                            <td>{{ r.tarih }}</td>
+                            <td>{{ r.saat }}</td>
                             <td>
                                 <span class="durum-etiket {{ 'durum-pasif' if r.durum == 'iptal' else 'durum-aktif' }}">
                                     {{ r.durum }}
@@ -107,7 +107,7 @@
                                     {{ "Yönetici" if k.rol == "admin" else "Üye" }}
                                 </span>
                             </td>
-                            <td>{{ k.olusturma_tarihi.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ k.kayit_tarihi }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

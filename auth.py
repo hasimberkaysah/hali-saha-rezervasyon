@@ -1,9 +1,10 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
+from db import baglanti_al
 from mail import kod_uret, mail_gonder
-from models import Kullanici, db
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -11,8 +12,8 @@ SIFIRLAMA_SURESI_DAKIKA = 15
 
 
 def _simdi_utc():
-    """SQLite ile uyumlu (tzinfo olmayan) güncel UTC zamanını döndürür."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    """SQLite ile uyumlu güncel UTC zamanını döndürür."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _kayit_formu_dogrula(form_verisi, sifre, sifre_tekrar):
@@ -39,9 +40,10 @@ def _sifre_sifirlama_dogrula(kullanici, kod, yeni_sifre, yeni_sifre_tekrar):
         return "Yeni şifre en az 6 karakter olmalıdır."
     if yeni_sifre != yeni_sifre_tekrar:
         return "Yeni şifreler birbiriyle uyuşmuyor."
-    if kullanici is None or kullanici.sifre_sifirlama_kodu != kod:
+    if kullanici is None or kullanici["sifre_sifirlama_kodu"] != kod:
         return "E-posta adresi veya sıfırlama kodu hatalı."
-    if kullanici.sifre_sifirlama_bitis is None or _simdi_utc() > kullanici.sifre_sifirlama_bitis:
+    bitis_metin = kullanici["sifre_sifirlama_bitis"]
+    if not bitis_metin or _simdi_utc() > datetime.fromisoformat(bitis_metin):
         return "Sıfırlama kodunun süresi dolmuş. Lütfen yeni kod isteyin."
     return None
 
@@ -66,31 +68,35 @@ def kayit():
             flash(hata, "error")
             return render_template("kayit.html", form_verisi=form_verisi)
 
-        if Kullanici.query.filter_by(email=form_verisi["email"]).first():
+        db = baglanti_al()
+        mevcut = db.execute("SELECT id FROM kullanicilar WHERE email = ?", (form_verisi["email"],)).fetchone()
+        if mevcut:
             flash("Bu e-posta adresi ile zaten bir hesap kayıtlı.", "error")
             return render_template("kayit.html", form_verisi=form_verisi)
 
         kod = kod_uret()
-        yeni_kullanici = Kullanici(
-            ad_soyad=form_verisi["ad_soyad"],
-            email=form_verisi["email"],
-            telefon=form_verisi["telefon"] or None,
-            email_dogrulandi=False,
-            dogrulama_kodu=kod,
+        sifre_hash = generate_password_hash(sifre)
+        db.execute(
+            "INSERT INTO kullanicilar (ad_soyad, email, telefon, sifre_hash, email_dogrulandi, dogrulama_kodu) "
+            "VALUES (?, ?, ?, ?, 0, ?)",
+            (
+                form_verisi["ad_soyad"],
+                form_verisi["email"],
+                form_verisi["telefon"] or None,
+                sifre_hash,
+                kod,
+            ),
         )
-        yeni_kullanici.sifre_ayarla(sifre)
-
-        db.session.add(yeni_kullanici)
-        db.session.commit()
+        db.commit()
 
         mail_gonder(
-            yeni_kullanici.email,
+            form_verisi["email"],
             "Halı Saha Rezervasyon - E-posta Doğrulama",
-            f"Merhaba {yeni_kullanici.ad_soyad},\n\nHesabınızı doğrulamak için 6 haneli kodunuz: {kod}",
+            f"Merhaba {form_verisi['ad_soyad']},\n\nHesabınızı doğrulamak için 6 haneli kodunuz: {kod}",
         )
 
         flash("Kayıt oluşturuldu. E-postanıza gönderilen 6 haneli kodu girin.", "success")
-        return redirect(url_for("auth.dogrula", email=yeni_kullanici.email))
+        return redirect(url_for("auth.dogrula", email=form_verisi["email"]))
 
     return render_template("kayit.html", form_verisi={})
 
@@ -106,14 +112,17 @@ def dogrula():
             flash("E-posta ve doğrulama kodu boş bırakılamaz.", "error")
             return render_template("dogrula.html", email=email)
 
-        kullanici = Kullanici.query.filter_by(email=email).first()
-        if kullanici is None or kullanici.dogrulama_kodu != kod:
+        db = baglanti_al()
+        kullanici = db.execute("SELECT id, dogrulama_kodu FROM kullanicilar WHERE email = ?", (email,)).fetchone()
+        if kullanici is None or kullanici["dogrulama_kodu"] != kod:
             flash("E-posta adresi veya doğrulama kodu hatalı.", "error")
             return render_template("dogrula.html", email=email)
 
-        kullanici.email_dogrulandi = True
-        kullanici.dogrulama_kodu = None
-        db.session.commit()
+        db.execute(
+            "UPDATE kullanicilar SET email_dogrulandi = 1, dogrulama_kodu = NULL WHERE id = ?",
+            (kullanici["id"],),
+        )
+        db.commit()
 
         flash("E-posta adresiniz doğrulandı. Şimdi giriş yapabilirsiniz.", "success")
         return redirect(url_for("auth.giris"))
@@ -130,13 +139,14 @@ def dogrulama_tekrar_gonder():
         flash("Lütfen e-posta adresinizi girin.", "error")
         return redirect(url_for("auth.dogrula"))
 
-    kullanici = Kullanici.query.filter_by(email=email).first()
-    if kullanici is not None and not kullanici.email_dogrulandi:
+    db = baglanti_al()
+    kullanici = db.execute("SELECT id, email, email_dogrulandi FROM kullanicilar WHERE email = ?", (email,)).fetchone()
+    if kullanici is not None and not kullanici["email_dogrulandi"]:
         kod = kod_uret()
-        kullanici.dogrulama_kodu = kod
-        db.session.commit()
+        db.execute("UPDATE kullanicilar SET dogrulama_kodu = ? WHERE id = ?", (kod, kullanici["id"]))
+        db.commit()
         mail_gonder(
-            kullanici.email,
+            kullanici["email"],
             "Halı Saha Rezervasyon - Yeni Doğrulama Kodu",
             f"Hesabınızı doğrulamak için yeni 6 haneli kodunuz: {kod}",
         )
@@ -159,20 +169,21 @@ def giris():
             flash("E-posta ve şifre alanları boş bırakılamaz.", "error")
             return render_template("giris.html", email=email)
 
-        kullanici = Kullanici.query.filter_by(email=email).first()
-        if not kullanici or not kullanici.sifre_kontrol(sifre):
+        db = baglanti_al()
+        kullanici = db.execute("SELECT * FROM kullanicilar WHERE email = ?", (email,)).fetchone()
+        if not kullanici or not check_password_hash(kullanici["sifre_hash"], sifre):
             flash("E-posta adresi veya şifre hatalı.", "error")
             return render_template("giris.html", email=email)
 
-        if not kullanici.email_dogrulandi:
+        if not kullanici["email_dogrulandi"]:
             flash("Giriş yapmadan önce e-posta adresinizi doğrulamalısınız.", "error")
             return redirect(url_for("auth.dogrula", email=email))
 
-        session["kullanici_id"] = kullanici.id
-        session["kullanici_ad"] = kullanici.ad_soyad
-        session["kullanici_rol"] = kullanici.rol
+        session["kullanici_id"] = kullanici["id"]
+        session["kullanici_ad"] = kullanici["ad_soyad"]
+        session["kullanici_rol"] = kullanici["rol"]
 
-        flash(f"Hoş geldiniz, {kullanici.ad_soyad}!", "success")
+        flash(f"Hoş geldiniz, {kullanici['ad_soyad']}!", "success")
         return redirect(url_for("index"))
 
     return render_template("giris.html", email="")
@@ -187,15 +198,19 @@ def sifremi_unuttum():
             flash("Lütfen e-posta adresinizi girin.", "error")
             return render_template("sifremi_unuttum.html", email=email)
 
-        kullanici = Kullanici.query.filter_by(email=email).first()
-        if kullanici is not None and kullanici.email_dogrulandi:
+        db = baglanti_al()
+        kullanici = db.execute("SELECT id, email, email_dogrulandi FROM kullanicilar WHERE email = ?", (email,)).fetchone()
+        if kullanici is not None and kullanici["email_dogrulandi"]:
             kod = kod_uret()
-            kullanici.sifre_sifirlama_kodu = kod
-            kullanici.sifre_sifirlama_bitis = _simdi_utc() + timedelta(minutes=SIFIRLAMA_SURESI_DAKIKA)
-            db.session.commit()
+            bitis = (_simdi_utc() + timedelta(minutes=SIFIRLAMA_SURESI_DAKIKA)).isoformat()
+            db.execute(
+                "UPDATE kullanicilar SET sifre_sifirlama_kodu = ?, sifre_sifirlama_bitis = ? WHERE id = ?",
+                (kod, bitis, kullanici["id"]),
+            )
+            db.commit()
 
             mail_gonder(
-                kullanici.email,
+                kullanici["email"],
                 "Halı Saha Rezervasyon - Şifre Sıfırlama Kodu",
                 f"Şifrenizi sıfırlamak için 6 haneli kodunuz: {kod}\nBu kod {SIFIRLAMA_SURESI_DAKIKA} dakika geçerlidir.",
             )
@@ -218,16 +233,19 @@ def sifre_sifirla():
         yeni_sifre = request.form.get("yeni_sifre", "")
         yeni_sifre_tekrar = request.form.get("yeni_sifre_tekrar", "")
 
-        kullanici = Kullanici.query.filter_by(email=email).first()
+        db = baglanti_al()
+        kullanici = db.execute("SELECT * FROM kullanicilar WHERE email = ?", (email,)).fetchone()
         hata = _sifre_sifirlama_dogrula(kullanici, kod, yeni_sifre, yeni_sifre_tekrar)
         if hata:
             flash(hata, "error")
             return render_template("sifre_sifirla.html", email=email)
 
-        kullanici.sifre_ayarla(yeni_sifre)
-        kullanici.sifre_sifirlama_kodu = None
-        kullanici.sifre_sifirlama_bitis = None
-        db.session.commit()
+        yeni_hash = generate_password_hash(yeni_sifre)
+        db.execute(
+            "UPDATE kullanicilar SET sifre_hash = ?, sifre_sifirlama_kodu = NULL, sifre_sifirlama_bitis = NULL WHERE id = ?",
+            (yeni_hash, kullanici["id"]),
+        )
+        db.commit()
 
         flash("Şifreniz başarıyla sıfırlandı. Yeni şifrenizle giriş yapabilirsiniz.", "success")
         return redirect(url_for("auth.giris"))

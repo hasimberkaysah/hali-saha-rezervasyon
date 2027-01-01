@@ -12,7 +12,7 @@
                 {{ "Yönetici" if kullanici.rol == "admin" else "Üye" }}
             </span>
             <span class="uyelik-tarihi">
-                Üyelik Tarihi: {{ kullanici.olusturma_tarihi.strftime('%d.%m.%Y') }}
+                Üyelik Tarihi: {{ uyelik_tarihi }}
             </span>
         </div>
     </div>

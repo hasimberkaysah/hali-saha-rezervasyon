@@ -1,24 +1,40 @@
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from datetime import datetime
 
-from models import Kullanici, Rezervasyon, db
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from db import baglanti_al
 from yetki import giris_gerekli
 
 profil_bp = Blueprint("profil", __name__)
 
 
 def _aktif_kullanici():
-    return db.session.get(Kullanici, session["kullanici_id"])
+    """Oturumdaki kullanıcıyı veritabanından getirir."""
+    return baglanti_al().execute("SELECT * FROM kullanicilar WHERE id = ?", (session["kullanici_id"],)).fetchone()
+
+
+def _tarih_bicimle(metin):
+    """Veritabanındaki tarih metnini GG.AA.YYYY biçimine çevirir."""
+    if not metin:
+        return "-"
+    try:
+        return datetime.fromisoformat(metin).strftime("%d.%m.%Y")
+    except ValueError:
+        return metin[:10]
 
 
 @profil_bp.route("/profil", methods=["GET", "POST"])
 @giris_gerekli
 def profil():
+    """Kullanıcının profil bilgilerini görüntüler ve günceller."""
     kullanici = _aktif_kullanici()
     if kullanici is None:
         session.clear()
         flash("Kullanıcı hesabı bulunamadı, lütfen tekrar giriş yapın.", "error")
         return redirect(url_for("auth.giris"))
 
+    db = baglanti_al()
     if request.method == "POST":
         ad_soyad = request.form.get("ad_soyad", "").strip()
         email = request.form.get("email", "").strip().lower()
@@ -32,32 +48,36 @@ def profil():
             flash("Lütfen geçerli bir e-posta adresi girin.", "error")
             return redirect(url_for("profil.profil"))
 
-        baska_kullanici = Kullanici.query.filter(
-            Kullanici.email == email,
-            Kullanici.id != kullanici.id,
-        ).first()
+        baska_kullanici = db.execute(
+            "SELECT id FROM kullanicilar WHERE email = ? AND id != ?",
+            (email, kullanici["id"]),
+        ).fetchone()
         if baska_kullanici:
             flash("Bu e-posta adresi başka bir hesap tarafından kullanılıyor.", "error")
             return redirect(url_for("profil.profil"))
 
-        kullanici.ad_soyad = ad_soyad
-        kullanici.email = email
-        kullanici.telefon = telefon or None
-        db.session.commit()
+        db.execute(
+            "UPDATE kullanicilar SET ad_soyad = ?, email = ?, telefon = ? WHERE id = ?",
+            (ad_soyad, email, telefon or None, kullanici["id"]),
+        )
+        db.commit()
 
-        session["kullanici_ad"] = kullanici.ad_soyad
+        session["kullanici_ad"] = ad_soyad
         flash("Profil bilgileriniz güncellendi.", "success")
         return redirect(url_for("profil.profil"))
 
-    toplam_rezervasyon = Rezervasyon.query.filter_by(kullanici_id=kullanici.id).count()
-    aktif_rezervasyon = Rezervasyon.query.filter(
-        Rezervasyon.kullanici_id == kullanici.id,
-        Rezervasyon.durum != "iptal",
-    ).count()
+    toplam_rezervasyon = db.execute("SELECT COUNT(*) FROM rezervasyonlar WHERE kullanici_id = ?", (kullanici["id"],)).fetchone()[
+        0
+    ]
+    aktif_rezervasyon = db.execute(
+        "SELECT COUNT(*) FROM rezervasyonlar WHERE kullanici_id = ? AND durum != 'iptal'",
+        (kullanici["id"],),
+    ).fetchone()[0]
 
     return render_template(
         "profil.html",
         kullanici=kullanici,
+        uyelik_tarihi=_tarih_bicimle(kullanici["olusturma_tarihi"]),
         toplam_rezervasyon=toplam_rezervasyon,
         aktif_rezervasyon=aktif_rezervasyon,
     )
@@ -66,6 +86,7 @@ def profil():
 @profil_bp.route("/profil/sifre", methods=["POST"])
 @giris_gerekli
 def sifre_degistir():
+    """Mevcut şifreyi doğrulayarak kullanıcının şifresini günceller."""
     kullanici = _aktif_kullanici()
     if kullanici is None:
         session.clear()
@@ -80,7 +101,7 @@ def sifre_degistir():
         flash("Lütfen tüm şifre alanlarını doldurun.", "error")
         return redirect(url_for("profil.profil"))
 
-    if not kullanici.sifre_kontrol(mevcut_sifre):
+    if not check_password_hash(kullanici["sifre_hash"], mevcut_sifre):
         flash("Mevcut şifreniz hatalı.", "error")
         return redirect(url_for("profil.profil"))
 
@@ -92,8 +113,12 @@ def sifre_degistir():
         flash("Yeni şifreler birbiriyle uyuşmuyor.", "error")
         return redirect(url_for("profil.profil"))
 
-    kullanici.sifre_ayarla(yeni_sifre)
-    db.session.commit()
+    db = baglanti_al()
+    db.execute(
+        "UPDATE kullanicilar SET sifre_hash = ? WHERE id = ?",
+        (generate_password_hash(yeni_sifre), kullanici["id"]),
+    )
+    db.commit()
 
     flash("Şifreniz başarıyla güncellendi.", "success")
     return redirect(url_for("profil.profil"))
