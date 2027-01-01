@@ -40,9 +40,7 @@ class Saha(db.Model):
     aciklama = db.Column(db.String(200), nullable=True)
     aktif = db.Column(db.Boolean, default=True, nullable=False)
 
-    rezervasyonlar = db.relationship(
-        "Rezervasyon", back_populates="saha"
-    )  # rezervasyon sınıfındaki saha ile eşleşir
+    rezervasyonlar = db.relationship("Rezervasyon", back_populates="saha")  # rezervasyon sınıfındaki saha ile eşleşir
 
     def __repr__(self) -> str:  # Saha ismini string döndürür
         return f"<Saha {self.ad}"

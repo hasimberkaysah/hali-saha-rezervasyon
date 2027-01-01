@@ -59,9 +59,7 @@ def rezervasyon_yap(saha_id):
 
         if saat in dolu_saatler(saha.id, tarih):
             flash("Seçtiğiniz saat dolu, lütfen başka bir saat seçin.", "error")
-            return redirect(
-                url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
-            )
+            return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
 
         yeni = Rezervasyon(
             kullanici_id=session["kullanici_id"],
@@ -76,17 +74,13 @@ def rezervasyon_yap(saha_id):
         except IntegrityError:  # İki kişi aynı anda aynı saati almaya çalışırsa veritabanı engeller
             db.session.rollback()  # hata olan işlem geri döndü
             flash("Bu saat az önce başkası tarafından alındı.", "error")
-            return redirect(
-                url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
-            )
+            return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
 
         flash(
             f"Rezervasyonunuz oluşturuldu: {tarih.strftime('%d.%m.%Y')} {saat.strftime('%H:%M')}",
             "success",
         )
-        return redirect(
-            url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat())
-        )
+        return redirect(url_for("rezervasyon.rezervasyon_yap", saha_id=saha.id, tarih=tarih.isoformat()))
 
     tarih = tarih_coz(request.args.get("tarih"))
     if tarih is not None and tarih < bugun:

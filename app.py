@@ -12,14 +12,13 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "hali-saha-gizli-anahtar")
 
 os.makedirs(app.instance_path, exist_ok=True)
-app.config["DATABASE"] = os.environ.get("DATABASE" , os.path.join(app.instance_path,"hali_saha.db"))
+app.config["DATABASE"] = os.environ.get("DATABASE", os.path.join(app.instance_path, "hali_saha.db"))
 uygulamaya_bagla(app)
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(rezervasyon_bp)
 app.register_blueprint(profil_bp)
 app.register_blueprint(admin_bp)
-
 
 
 @app.route("/")

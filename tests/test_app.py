@@ -1,8 +1,6 @@
 import os
 
-os.environ["DATABASE_URL"] = (
-    "sqlite:///:memory:"  # testlerin veritabanına dokunmaması için app import edilmeden ayarlanmalı
-)
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"  # testlerin veritabanına dokunmaması için app import edilmeden ayarlanmalı
 
 from app import app
 

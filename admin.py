@@ -41,9 +41,7 @@ def panel():
         "toplam_rezervasyon": Rezervasyon.query.count(),
         "aktif_rezervasyon": Rezervasyon.query.filter(Rezervasyon.durum != "iptal").count(),
     }
-    rezervasyonlar = Rezervasyon.query.order_by(
-        Rezervasyon.tarih.desc(), Rezervasyon.saat.desc()
-    ).all()
+    rezervasyonlar = Rezervasyon.query.order_by(Rezervasyon.tarih.desc(), Rezervasyon.saat.desc()).all()
     kullanicilar = Kullanici.query.order_by(Kullanici.id.desc()).all()
 
     return render_template(

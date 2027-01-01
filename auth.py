@@ -86,8 +86,7 @@ def kayit():
         mail_gonder(
             yeni_kullanici.email,
             "Halı Saha Rezervasyon - E-posta Doğrulama",
-            f"Merhaba {yeni_kullanici.ad_soyad},\n\n"
-            f"Hesabınızı doğrulamak için 6 haneli kodunuz: {kod}",
+            f"Merhaba {yeni_kullanici.ad_soyad},\n\nHesabınızı doğrulamak için 6 haneli kodunuz: {kod}",
         )
 
         flash("Kayıt oluşturuldu. E-postanıza gönderilen 6 haneli kodu girin.", "success")
@@ -192,16 +191,13 @@ def sifremi_unuttum():
         if kullanici is not None and kullanici.email_dogrulandi:
             kod = kod_uret()
             kullanici.sifre_sifirlama_kodu = kod
-            kullanici.sifre_sifirlama_bitis = _simdi_utc() + timedelta(
-                minutes=SIFIRLAMA_SURESI_DAKIKA
-            )
+            kullanici.sifre_sifirlama_bitis = _simdi_utc() + timedelta(minutes=SIFIRLAMA_SURESI_DAKIKA)
             db.session.commit()
 
             mail_gonder(
                 kullanici.email,
                 "Halı Saha Rezervasyon - Şifre Sıfırlama Kodu",
-                f"Şifrenizi sıfırlamak için 6 haneli kodunuz: {kod}\n"
-                f"Bu kod {SIFIRLAMA_SURESI_DAKIKA} dakika geçerlidir.",
+                f"Şifrenizi sıfırlamak için 6 haneli kodunuz: {kod}\nBu kod {SIFIRLAMA_SURESI_DAKIKA} dakika geçerlidir.",
             )
 
         flash(
