@@ -93,6 +93,7 @@
                         <th>Telefon</th>
                         <th>Rol</th>
                         <th>Kayıt Tarihi</th>
+                        <th>İşlem</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,6 +109,17 @@
                                 </span>
                             </td>
                             <td>{{ k.kayit_tarihi }}</td>
+                            <td>
+                                {% if k.id == session.get('kullanici_id') %}
+                                    <span class="metin-soluk">Mevcut hesap</span>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('admin.kullanici_rol_degistir', kullanici_id=k.id) }}" class="satir-form">
+                                        <button type="submit" class="btn-kucuk {{ 'btn-tehlike' if k.rol == 'admin' else 'btn-duzenle' }}">
+                                            {{ "Üye Yap" if k.rol == "admin" else "Yönetici Yap" }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

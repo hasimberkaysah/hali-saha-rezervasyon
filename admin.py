@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from db import baglanti_al
 from yetki import admin_gerekli
@@ -112,6 +112,28 @@ def rezervasyon_iptal(rezervasyon_id):
     db.execute("UPDATE rezervasyonlar SET durum = 'iptal' WHERE id = ?", (rezervasyon_id,))
     db.commit()
     flash("Rezervasyon iptal edildi.", "success")
+    return redirect(url_for("admin.panel"))
+
+
+@admin_bp.post("/kullanici/<int:kullanici_id>/rol")
+@admin_gerekli
+def kullanici_rol_degistir(kullanici_id):
+    """Seçilen kullanıcının rolünü üye ve yönetici arasında değiştirir."""
+    if kullanici_id == session["kullanici_id"]:
+        flash("Kendi yönetici rolünüzü değiştiremezsiniz.", "error")
+        return redirect(url_for("admin.panel"))
+
+    db = baglanti_al()
+    kullanici = db.execute("SELECT id, rol FROM kullanicilar WHERE id = ?", (kullanici_id,)).fetchone()
+    if kullanici is None:
+        flash("Kullanıcı bulunamadı.", "error")
+        return redirect(url_for("admin.panel"))
+
+    yeni_rol = "kullanici" if kullanici["rol"] == "admin" else "admin"
+    db.execute("UPDATE kullanicilar SET rol = ? WHERE id = ?", (yeni_rol, kullanici_id))
+    db.commit()
+    mesaj = "Kullanıcı yönetici yapıldı." if yeni_rol == "admin" else "Kullanıcı üye yapıldı."
+    flash(mesaj, "success")
     return redirect(url_for("admin.panel"))
 
 

@@ -169,3 +169,38 @@ def test_rezervasyonsuz_saha_silinebilir_rezervasyonlu_silinemez(client):
     db = baglanti_al()
     assert db.execute("SELECT id FROM sahalar WHERE id = ?", (bos_id,)).fetchone() is None
     assert db.execute("SELECT id FROM sahalar WHERE id = ?", (dolu_id,)).fetchone() is not None
+
+
+def test_admin_kullaniciyi_yonetici_yapabilir_ve_geri_alabilir(client):
+    _kullanici_olustur_ve_giris(client, "admin@ornek.com", rol="admin")
+    db = baglanti_al()
+    uye_id = db.execute(
+        "INSERT INTO kullanicilar (ad_soyad, email, sifre_hash, rol, email_dogrulandi) VALUES (?, ?, ?, 'kullanici', 1)",
+        ("Normal Üye", "normal@ornek.com", generate_password_hash("sifre123")),
+    ).lastrowid
+    db.commit()
+
+    yap = client.post(f"/admin/kullanici/{uye_id}/rol", follow_redirects=True)
+    assert yap.status_code == 200
+    assert "Kullanıcı yönetici yapıldı".encode() in yap.data
+    assert db.execute("SELECT rol FROM kullanicilar WHERE id = ?", (uye_id,)).fetchone()["rol"] == "admin"
+
+    geri_al = client.post(f"/admin/kullanici/{uye_id}/rol", follow_redirects=True)
+    assert geri_al.status_code == 200
+    assert "Kullanıcı üye yapıldı".encode() in geri_al.data
+    assert db.execute("SELECT rol FROM kullanicilar WHERE id = ?", (uye_id,)).fetchone()["rol"] == "kullanici"
+
+
+def test_admin_kendi_rolunu_degistiremez(client):
+    admin_id = _kullanici_olustur_ve_giris(client, "admin@ornek.com", rol="admin")
+    cevap = client.post(f"/admin/kullanici/{admin_id}/rol", follow_redirects=True)
+    assert cevap.status_code == 200
+    assert "Kendi yönetici rolünüzü değiştiremezsiniz".encode() in cevap.data
+    assert baglanti_al().execute("SELECT rol FROM kullanicilar WHERE id = ?", (admin_id,)).fetchone()["rol"] == "admin"
+
+
+def test_normal_kullanici_rol_degistiremez(client):
+    uye_id = _kullanici_olustur_ve_giris(client, "uye@ornek.com", rol="kullanici")
+    cevap = client.post(f"/admin/kullanici/{uye_id}/rol", follow_redirects=False)
+    assert cevap.status_code == 302
+    assert cevap.headers["Location"].endswith("/")
